@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abhi - Portfolio</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <img src="My Logo.png" alt="">
+            </div>
+            <div class="nav-links">
+                <a href="#home" class="active">Home</a>
+                <a href="#projects">Projects</a>
+                <a href="blogs.html">Blog</a>
+                <a href="mailto:abisekh098@gmail.com">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>Hi, I'm Krishna</h1>
+                <div class="typewriter" id="typewriter"></div>
+                <p>I design visually stunning and highly functional websites and applications that provide outstanding user experiences. With 
+                    proficiency in both frontend and backend technologies, I transform ideas into reality through clean, efficient code and 
+                    creative problem-solving.</p>
+                <div class="hero-buttons">
+                    <button class="btn primary" id="openPdfButton">
+                        <img src="docs.svg" width="20" height="20">
+                        My CV
+                    </button>
+                    <button class="btn secondary" onclick="location.href='My arts.html';">
+                        <img src="boxarrow.svg" width="20" height="20">
+                        My Arts
+                    </button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="image-gradient"></div>
+                <img src="My pic_New bg.png" alt="Abhi's profile">
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="projects">
+        <div class="projects-container">
+            <h2>Featured Projects</h2>
+            <div class="project-grid">
+                <div class="project-card">
+                    <img src="ecommers.jpg" alt="E-Commerce Platform">
+                    <div class="project-content">
+                        <h3>E-Commerce Platform</h3>
+                        <p>A full-stack e-commerce solution with React and Node.js</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <img src="taskmgmt.jpg" alt="Task Management App">
+                    <div class="project-content">
+                        <h3>Task Management App</h3>
+                        <p>Modern task management with real-time updates</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <img src="port.jpg" alt="Portfolio Website">
+                    <div class="project-content">
+                        <h3>Portfolio Website</h3>
+                        <p>Responsive portfolio website with modern design</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="copyright">&copy; 2025 Abhi. All rights reserved.</div>
+            <div class="social-links">
+                <a href="https://github.com/Abhi-0888/Abhi.github.io" target="_blank" rel="noopener noreferrer">
+                    <img src="gthub.svg" alt="GitHub" class="social-icon">
+                </a>
+                <a href="https://www.linkedin.com/in/prince-abisekh/" target="_blank" rel="noopener noreferrer">
+                    <img src="lkd.svg" alt="LinkedIn" class="social-icon">
+                </a>
+                <a href="https://www.youtube.com/@princeabhi888" target="_blank" rel="noopener noreferrer">
+                    <img src="ytv.svg" alt="YouTube" class="social-icon">
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+
+    <script src="script.js"></script>
+</body>
+</html>
