@@ -12,7 +12,7 @@ new Typed('#typewriter', {
 
 document.getElementById('openPdfButton').addEventListener('click', function() {
     // Replace 'path/to/your/file.pdf' with the actual path to your PDF file
-    window.open('file:///F:/html/Portfolio/cv.pdf', '_blank');
+    window.open('cv.pdf', '_blank');
 });
 
 // Smooth scroll for navigation links
