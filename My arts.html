@@ -3,19 +3,117 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Art Showcase</title>
+    <title>Digital Art Gallery - Abisekh</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Art piece numbering badge */
+        .art-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #818cf8;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        /* Gallery section title */
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .gallery-header h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        .gallery-header h2 span {
+            background: linear-gradient(135deg, #6366f1, #a855f7, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .gallery-header p {
+            color: #94a3b8;
+            margin-top: 0.5rem;
+        }
+        /* Preview subtitle */
+        .preview-subtitle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1.2rem;
+            border-radius: 2rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease 0.4s backwards;
+        }
+        /* Back to top button */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.9);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+        .back-to-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .back-to-top:hover {
+            background: rgba(99, 102, 241, 1);
+            transform: translateY(-3px);
+        }
+        /* Divider line between art pieces */
+        .art-divider {
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.15), transparent);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
 <body class="art-body">
     <!-- Navigation -->
     <nav class="art-nav">
         <div class="art-nav-container">
             <div class="logo">
-                <img src="logo.png" alt="">
+                <img src="My Logo.png" alt="Logo" style="height:48px;filter:invert(1) drop-shadow(0 0 6px rgba(0,229,255,0.5));">
             </div>
             <div class="art-nav-links">
                 <a href="index.html">Home</a>
-                <a href="#gallery"  class="active">Arts</a>
+                <a href="#gallery" class="active">Arts</a>
+                <a href="index.html#projects">Projects</a>
                 <a href="mailto:abisekh098@gmail.com">Contact</a>
             </div>
         </div>
@@ -25,6 +123,7 @@
     <section id="home">
         <div class="preview-section">
             <div class="preview-content">
+                <div class="preview-subtitle">4 Original Art Pieces</div>
                 <h1>Crafting Digital Dreams</h1>
                 <p>Hello everyone, Welcome to my digital art Library where imagination meets technology. I have crafted each piece with passion, 
                     pushing the boundaries of 3D artistry to create immersive visual experiences.</p>
@@ -34,12 +133,18 @@
 
     <!-- Gallery Section -->
     <section class="gallery-section" id="gallery">
+        <div class="gallery-header">
+            <h2>The <span>Collection</span></h2>
+            <p>Each piece tells a story about the human experience</p>
+        </div>
+
         <!-- Model 1 - Description Right -->
         <div class="model-showcase right-desc">
             <div class="model-display">
                 <img src="art1.jpeg" alt="Soulful Sphere">
             </div>
             <div class="model-description">
+                <div class="art-number">01</div>
                 <h2>Eclipse of the Soul</h2>
                 <p>"Threshold of Becoming" reminds us that the journey from despair to hope is not linear or easy. It is a delicate balance, 
                     where acknowledging the pain of the past coexists with embracing the possibilities of the future. The scars we carry do not 
@@ -54,9 +159,12 @@
             </div>
         </div>
 
+        <div class="art-divider"></div>
+
         <!-- Model 2 - Description Left -->
         <div class="model-showcase left-desc">
             <div class="model-description">
+                <div class="art-number">02</div>
                 <h2>The Weight of Time</h2>
                 <p>"Bearer of Time" is a poignant reminder that we all carry the weight of time—the dreams that propel us forward and the regrets 
                     that try to anchor us in place. The dual flow of sand within the hourglass reflects the constant interplay between creation 
@@ -81,17 +189,20 @@
             </div>
         </div>
 
+        <div class="art-divider"></div>
+
         <!-- Model 3 - Description Right -->
         <div class="model-showcase right-desc">
             <div class="model-display">
                 <img src="art3.jpg" alt="Dream Pulse">
             </div>
             <div class="model-description">
+                <div class="art-number">03</div>
                 <h2>The Archive of Forgotten Dreams</h2>
                 <p>"The Library of Lost Dreams" speaks to the unspoken yearnings and forsaken aspirations that reside within every soul. It reminds us that 
                     even the dreams we abandon never truly disappear; they wait, preserved within us, glowing faintly with the hope of rediscovery.</p>
 
-                    <p>The act of opening the jar and releasing the dream symbolizes the courage to confront what we’ve lost, to reclaim forgotten parts of 
+                    <p>The act of opening the jar and releasing the dream symbolizes the courage to confront what we've lost, to reclaim forgotten parts of 
                         ourselves, and to breathe life back into what once seemed impossible. It is a reminder that our capacity to dream is infinite, and 
                         even a single rekindled hope has the power to transform not only our own world but the worlds of those around us.</p>
                     
@@ -105,9 +216,12 @@
             </div>
         </div>
 
+        <div class="art-divider"></div>
+
         <!-- Model 4 - Description Left -->
         <div class="model-showcase left-desc">
             <div class="model-description">
+                <div class="art-number">04</div>
                 <h2>The Bridge Between Shadows</h2>
                 <p>"The Bridge of Becoming" speaks to the universal human experience of transition, of standing at the crossroads between the 
                     past and the future. The shadowed figure represents the fears and regrets that tether us to what was, while the luminous 
@@ -131,5 +245,12 @@
             </div>
         </div>
     </section>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="script.js"></script>
 </body>
 </html>

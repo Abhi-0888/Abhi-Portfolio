@@ -3,98 +3,498 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Blog - Blogs</title>
+    <title>Blog — Abisekh | Cybersecurity & Quantum Computing</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== BLOG MODAL ===== */
+        #blogModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            background: rgba(2,6,23,0.82);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            overflow-y: auto;
+            padding: 2rem 1rem;
+            animation: modalFadeIn 0.25s ease;
+        }
+        #blogModal.open { display: flex; align-items: flex-start; justify-content: center; }
+        @keyframes modalFadeIn { from { opacity:0; } to { opacity:1; } }
+        .modal-panel {
+            background: #0d1117;
+            border: 1px solid rgba(99,102,241,0.25);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 780px;
+            padding: 2.5rem 2.5rem 3rem;
+            position: relative;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.1);
+            animation: modalSlideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes modalSlideUp { from { opacity:0; transform:translateY(40px) scale(0.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+        .modal-close {
+            position: absolute;
+            top: 1.2rem; right: 1.2rem;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(99,102,241,0.3);
+            background: rgba(99,102,241,0.1);
+            color: #94a3b8;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .modal-close:hover { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.4); color: #f87171; transform: rotate(90deg); }
+        .modal-category {
+            display: inline-block;
+            padding: 0.28rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 1.1rem;
+        }
+        .modal-category.quantum  { background:rgba(99,102,241,0.15); border:1px solid rgba(99,102,241,0.35); color:#818cf8; }
+        .modal-category.cyber    { background:rgba(239,68,68,0.12);  border:1px solid rgba(239,68,68,0.3);  color:#f87171; }
+        .modal-category.ai       { background:rgba(6,182,212,0.12);  border:1px solid rgba(6,182,212,0.3);  color:#22d3ee; }
+        .modal-category.creative { background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.3); color:#c084fc; }
+        .modal-title { font-family:'Space Grotesk',sans-serif; font-size:clamp(1.3rem,3.5vw,2rem); font-weight:700; color:#f8fafc; line-height:1.3; margin-bottom:0.8rem; }
+        .modal-meta { display:flex; gap:1.2rem; font-size:0.8rem; color:#475569; margin-bottom:2rem; padding-bottom:1.2rem; border-bottom:1px solid rgba(99,102,241,0.1); flex-wrap:wrap; }
+        .modal-body h3 { font-family:'Space Grotesk',sans-serif; font-size:1.08rem; font-weight:700; color:#00e5ff; margin:1.8rem 0 0.6rem; padding-left:0.8rem; border-left:3px solid #6366f1; }
+        .modal-body p { color:#94a3b8; line-height:1.85; margin-bottom:1rem; }
+        .modal-body strong { color:#e2e8f0; }
+    </style>
 </head>
 <body>
+    <div class="scan-line-overlay"></div>
 
-    <nav>
+    <nav id="navbar">
         <div class="nav-container">
             <div class="logo">
-                <img src="My Logo.png" alt="">
+                <img src="My Logo.png" alt="Abhi Logo" style="height:48px;filter:invert(1) drop-shadow(0 0 6px rgba(0,229,255,0.5));">
             </div>
-            <div class="nav-links">
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links" id="navLinks">
                 <a href="index.html">Home</a>
-                <a href="index.html">Projects</a>
-                <a href="#blogs" class="active">Blog</a>
+                <a href="index.html#projects">Projects</a>
+                <a href="index.html#papers">Papers</a>
+                <a href="#" class="active">Blog</a>
+                <a href="My arts.html">Arts</a>
                 <a href="mailto:abisekh098@gmail.com">Contact</a>
             </div>
         </div>
     </nav>
 
-    <main>
-        <h1 id="blogs">Blog Posts</h1>
-        <article>
-            <h2>The Rise of AI:</h2>
-            <p>
-                <h3> How It's Changing Our Everyday Lives</h3>
+    <!-- Blog Header -->
+    <div class="blog-page-header">
+        <h1>Cyber<span style="color:var(--accent)">_</span>Log</h1>
+        <p>// thoughts on quantum computing, cybersecurity, AI & creative tech</p>
+    </div>
 
-<p>Artificial Intelligence (AI) has moved from being a futuristic idea in sci-fi stories to a reality that’s transforming how we live and interact daily. It’s everywhere now—helping us work smarter, shop faster, and stay connected like never before. Whether it’s virtual assistants like Alexa or breakthroughs in healthcare, AI is reshaping our world in ways that were hard to imagine just a few years ago.</p>
+    <!-- Blog Cards -->
+    <div class="blog-container">
 
-<h3>AI in Daily Life</h3>
+        <!-- BLOG 1: Quantum Entanglement -->
+        <div class="blog-card" id="blog-1">
+            <div class="blog-card-header">
+                <div class="blog-meta">
+                    <span class="blog-category quantum">Quantum</span>
+                    <span class="blog-date">2024-11-15</span>
+                    <span class="blog-read-time">8 min read</span>
+                </div>
+                <h2 class="blog-title">Quantum Entanglement: The Spooky Action Powering Tomorrow's Cryptography</h2>
+                <p class="blog-excerpt">Einstein called it "spooky action at a distance." Today, quantum entanglement is the backbone of quantum key distribution — building cryptographic systems that are mathematically impossible to intercept without detection.</p>
+                <button class="blog-expand-btn" onclick="openBlogModal(1)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+            </div>
+            <div class="blog-full-content" id="blog-1-content">
+                <h3>What Is Quantum Entanglement?</h3>
+                <p>When two particles become entangled, measuring the state of one instantaneously determines the state of the other — regardless of the distance between them. This isn't a signal traveling faster than light; it's a correlation baked into the fabric of the quantum state itself.</p>
+                <h3>Quantum Key Distribution (QKD)</h3>
+                <p>QKD protocols like BB84 and E91 exploit entanglement to distribute cryptographic keys. Any eavesdropping attempt disturbs the quantum state and is immediately detectable. The laws of physics — not computational hardness — guarantee the security. This is fundamentally different from classical public-key cryptography.</p>
+                <h3>The No-Cloning Theorem</h3>
+                <p>A quantum state cannot be perfectly copied. This means an attacker cannot intercept a quantum-transmitted key, clone it, and forward the original — the interception itself leaves a detectable signature. The <strong>no-cloning theorem</strong> is one of the most powerful security primitives in existence.</p>
+                <h3>Real-World Implementations</h3>
+                <p>China's Micius satellite demonstrated QKD over 1,200 km in 2017. Companies like ID Quantique and Toshiba are deploying fiber-based QKD networks in banking infrastructure. The technology is no longer theoretical — it's entering production.</p>
+                <h3>What This Means for Cybersecurity</h3>
+                <p>Quantum cryptography doesn't replace classical cryptography overnight, but it provides an unconditionally secure channel for key exchange. When combined with post-quantum algorithms (like CRYSTALS-Kyber from NIST's PQC standardization), we can build hybrid systems resilient against both classical and quantum adversaries.</p>
+            </div>
+        </div>
 
-<p>Think about how AI has woven itself into our routines. Voice assistants like Siri or Google Assistant can manage our schedules, answer questions, and even control devices in our homes with just a simple command. Streaming platforms like Netflix and Spotify use AI to suggest movies or music you’ll love, while apps like Google Maps use it to guide you through traffic with real-time updates.
+        <!-- BLOG 2: Zero-Trust Architecture -->
+        <div class="blog-card" id="blog-2">
+            <div class="blog-card-header">
+                <div class="blog-meta">
+                    <span class="blog-category cyber">Cybersecurity</span>
+                    <span class="blog-date">2024-10-22</span>
+                    <span class="blog-read-time">6 min read</span>
+                </div>
+                <h2 class="blog-title">Zero-Trust Architecture: Why "Never Trust, Always Verify" Is the Only Sane Security Model</h2>
+                <p class="blog-excerpt">The perimeter-based security model is dead. In a world of cloud infrastructure, remote work, and supply-chain attacks, Zero-Trust is not optional — it's the minimum viable posture for any organization that takes security seriously.</p>
+                <button class="blog-expand-btn" onclick="openBlogModal(2)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+            </div>
+            <div class="blog-full-content" id="blog-2-content">
+                <h3>The Death of the Perimeter</h3>
+                <p>Traditional security models assumed that everything inside the corporate network was trusted. But with SaaS applications, BYOD devices, and lateral movement attacks (like what happened in the SolarWinds breach), the "castle-and-moat" model collapses the moment the perimeter is breached.</p>
+                <h3>Core Principles of Zero-Trust</h3>
+                <p><strong>Verify explicitly:</strong> Always authenticate and authorize based on all available data points — identity, location, device health, service/workload, data classification, and anomalies. <strong>Use least privilege access:</strong> Limit user access with just-in-time and just-enough-access, risk-based adaptive policies, and data protection. <strong>Assume breach:</strong> Minimize blast radius, segment access, verify end-to-end encryption, and use analytics to gain visibility and drive threat detection.</p>
+                <h3>Identity as the New Perimeter</h3>
+                <p>In Zero-Trust, identity replaces the network boundary. Every request — whether from an employee, a service account, or a microservice — must prove its identity and authorization continuously. Multi-factor authentication, certificate-based auth, and behavioral analytics are table stakes.</p>
+                <h3>Micro-Segmentation</h3>
+                <p>Instead of flat networks where lateral movement is easy, Zero-Trust enforces micro-segmentation. Each workload communicates only with explicitly whitelisted peers. A compromised container cannot reach the database server — it simply has no route.</p>
+                <h3>Implementing Zero-Trust in Practice</h3>
+                <p>Start with identity (deploy strong MFA, privileged access management). Map transaction flows of your sensitive data. Build Zero-Trust policies around those flows. Deploy device health attestation. Monitor continuously — zero-trust is a journey, not a checkbox. Tools like BeyondCorp, Azure AD Conditional Access, and HashiCorp Vault are your allies.</p>
+            </div>
+        </div>
 
-Even everyday errands, like grocery shopping, are getting a boost from AI. Stores like Amazon Go use smart carts and cameras to let you shop without waiting in line to check out. It’s all about making life a little easier and more convenient.</p>
+        <!-- BLOG 3: Quantum Computing Threat to RSA -->
+        <div class="blog-card" id="blog-3">
+            <div class="blog-card-header">
+                <div class="blog-meta">
+                    <span class="blog-category quantum">Quantum</span>
+                    <span class="blog-date">2024-09-08</span>
+                    <span class="blog-read-time">10 min read</span>
+                </div>
+                <h2 class="blog-title">Harvest Now, Decrypt Later: How Quantum Computers Will Break RSA and What We Do About It</h2>
+                <p class="blog-excerpt">Nation-state adversaries are already harvesting encrypted traffic today, storing it for decryption once cryptographically-relevant quantum computers exist. The countdown to "Q-Day" has started. Here's the technical reality and the migration path.</p>
+                <button class="blog-expand-btn" onclick="openBlogModal(3)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+            </div>
+            <div class="blog-full-content" id="blog-3-content">
+                <h3>Shor's Algorithm: The Existential Threat</h3>
+                <p>Peter Shor's 1994 algorithm demonstrated that a sufficiently powerful quantum computer can factor large integers in polynomial time — breaking RSA. The same applies to elliptic curve cryptography via the quantum discrete logarithm. Any asymmetric cryptosystem based on these problems is vulnerable.</p>
+                <h3>The Timeline Reality</h3>
+                <p>Current quantum computers (IBM's 1,000+ qubit systems, Google's Sycamore) are not yet cryptographically relevant. Breaking RSA-2048 would require millions of logical qubits with very low error rates. Conservative estimates put this 10-20 years away — but some classified programs may be ahead of public knowledge.</p>
+                <h3>Harvest Now, Decrypt Later (HNDL)</h3>
+                <p>The frightening part isn't tomorrow — it's today. Intelligence agencies are reportedly harvesting encrypted communications now, storing vast datasets of intercepted TLS traffic, classified diplomatic cables, and financial transactions. When Q-Day arrives, the archive becomes readable. Data with long-term sensitivity (military, medical, financial) is already compromised in principle.</p>
+                <h3>Post-Quantum Cryptography (PQC)</h3>
+                <p>NIST finalized its first PQC standards in 2024: <strong>CRYSTALS-Kyber</strong> (key encapsulation), <strong>CRYSTALS-Dilithium</strong>, <strong>FALCON</strong>, and <strong>SPHINCS+</strong> (digital signatures). These are based on lattice problems and hash functions — believed to be resistant to quantum attacks. Migration must start now.</p>
+                <h3>The Migration Path</h3>
+                <p>Crypto-agility is the key concept: architect systems so cryptographic algorithms can be swapped without redesigning the entire protocol. Deploy hybrid schemes (classical + PQC) for defense-in-depth. Prioritize long-lived data and certificate infrastructure first. The TLS 1.3 → TLS 1.3 + Kyber transition is already happening in Chrome and Cloudflare.</p>
+            </div>
+        </div>
 
-<h3>Transforming Healthcare</h3>
+        <!-- BLOG 4: Autonomous AI Security Agents -->
+        <div class="blog-card" id="blog-4">
+            <div class="blog-card-header">
+                <div class="blog-meta">
+                    <span class="blog-category ai">AI + Security</span>
+                    <span class="blog-date">2024-08-30</span>
+                    <span class="blog-read-time">7 min read</span>
+                </div>
+                <h2 class="blog-title">Autonomous AI Security Agents: Building Self-Healing Defense Systems</h2>
+                <p class="blog-excerpt">What if your security system could detect an intrusion, isolate the affected segment, analyze the malware, patch the vulnerability, and file an incident report — all without human intervention? Autonomous AI agents are making this a reality.</p>
+                <button class="blog-expand-btn" onclick="openBlogModal(4)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+            </div>
+            <div class="blog-full-content" id="blog-4-content">
+                <h3>The Case for Autonomy in Security</h3>
+                <p>The average time to detect a breach is 207 days. The average time to contain it is 73 more days. Human-speed response is inadequate against machine-speed attacks. Ransomware can encrypt 100,000 files per minute. By the time an analyst sees an alert, the damage is done.</p>
+                <h3>Multi-Agent Orchestration Architecture</h3>
+                <p>Modern autonomous security systems use a hierarchical agent model: a <strong>Sentinel Agent</strong> monitors telemetry streams (network, endpoint, cloud), a <strong>Triage Agent</strong> classifies threats and assigns severity, an <strong>Isolation Agent</strong> executes containment (firewall rules, account lockouts, segment isolation), and a <strong>Forensics Agent</strong> performs root cause analysis and generates remediation recommendations.</p>
+                <h3>Reinforcement Learning for Adaptive Defense</h3>
+                <p>Static rule-based systems fail against novel attack patterns. Reinforcement learning agents can learn optimal defense strategies through simulation — training on thousands of attack scenarios in sandboxed environments. The agent learns that blocking an IP from one region correlates with a broader campaign, not just a single probe.</p>
+                <h3>The Trust and Oversight Problem</h3>
+                <p>Full autonomy requires solving the alignment problem in a security context. An overly aggressive agent might isolate legitimate traffic and cause outages. The solution is a tiered autonomy model: low-severity actions execute automatically, medium-severity require human confirmation within 5 minutes (default-allow), and high-severity actions are always human-in-the-loop.</p>
+                <h3>My GUNA-ASTRA Approach</h3>
+                <p>In my GUNA-ASTRA architecture, I implemented a Coordinator-Executor pattern where a central intelligence maintains a global threat model and spawns specialized agents for specific tasks. Secure inter-agent communication uses signed message envelopes to prevent agent spoofing. This is exactly the architecture needed for production-grade autonomous security.</p>
+            </div>
+        </div>
 
-<p>AI is doing incredible things in healthcare, saving lives and improving treatments. Advanced software can analyze medical data to catch diseases earlier and more accurately. For example, AI can spot cancerous cells in X-rays or MRIs, helping doctors make quicker and more precise diagnoses. Wearable devices like smartwatches also use AI to track your health and alert you to potential problems before they become serious.
+        <!-- BLOG 5: Quantum Particles in Computing -->
+        <div class="blog-card" id="blog-5">
+            <div class="blog-card-header">
+                <div class="blog-meta">
+                    <span class="blog-category quantum">Quantum Physics</span>
+                    <span class="blog-date">2024-07-14</span>
+                    <span class="blog-read-time">9 min read</span>
+                </div>
+                <h2 class="blog-title">Quantum Particles: From Superposition to Qubits — The Physics Behind the Computing Revolution</h2>
+                <p class="blog-excerpt">To understand quantum computing, you need to understand quantum particles. Electrons, photons, and anyons aren't just physics curiosities — they're the computational substrate of the next technological era. Let's go deep on the physics.</p>
+                <button class="blog-expand-btn" onclick="openBlogModal(5)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+            </div>
+            <div class="blog-full-content" id="blog-5-content">
+                <h3>Superposition: Being Two Things at Once</h3>
+                <p>A classical bit is 0 or 1. A qubit can exist in a superposition: α|0⟩ + β|1⟩ where α and β are complex probability amplitudes. The qubit is literally both 0 and 1 simultaneously until measured. With n qubits, you can represent 2ⁿ states simultaneously — an exponential information density that classical systems cannot match.</p>
+                <h3>Decoherence: The Great Enemy</h3>
+                <p>The quantum state is fragile. Any interaction with the environment — a stray photon, thermal vibration, electromagnetic interference — collapses the superposition. This is <strong>decoherence</strong>, and it's why quantum computers need to operate at ~15 millikelvin (colder than deep space) and why qubit coherence times are measured in microseconds. Error correction overhead is enormous.</p>
+                <h3>Different Qubit Modalities</h3>
+                <p><strong>Superconducting qubits</strong> (IBM, Google, Rigetti): Josephson junctions create artificial two-level systems. Fast gate times, but requires extreme cooling. <strong>Trapped ions</strong> (IonQ, Honeywell): Individual ions levitated in electromagnetic fields. Excellent coherence times, slower gates. <strong>Photonic qubits</strong> (PsiQuantum): Photons as qubits, room-temperature operation possible, but entanglement is hard. <strong>Topological qubits</strong> (Microsoft): Uses non-Abelian anyons for intrinsically error-resistant computation — still largely theoretical.</p>
+                <h3>Quantum Gates and Circuits</h3>
+                <p>Like classical logic gates (AND, OR, NOT), quantum computers use quantum gates: the <strong>Hadamard gate</strong> creates superposition, the <strong>CNOT gate</strong> entangles two qubits, the <strong>Pauli gates</strong> rotate the Bloch sphere. A quantum circuit is a sequence of these gates. Unlike classical gates, all quantum gates must be reversible (unitary).</p>
+                <h3>The Path to Fault-Tolerant Quantum Computing</h3>
+                <p>Current quantum computers are "noisy" — errors occur frequently. Fault-tolerant quantum computing requires quantum error correction (QEC) codes like the <strong>surface code</strong>. A single logical qubit might need 1,000-10,000 physical qubits for error correction. This is why practical fault-tolerant quantum computers are still years away, but the theoretical foundation is solid and progress is accelerating.</p>
+            </div>
+        </div>
 
-AI is speeding up drug discovery, too. During the COVID-19 pandemic, machine learning helped researchers find effective vaccines much faster than usual. It’s clear that AI is playing a big role in making healthcare more effective and efficient.</p>
+        <!-- BLOG 6: Side-Channel Attacks -->
+        <div class="blog-card" id="blog-6">
+            <div class="blog-card-header">
+                <div class="blog-meta">
+                    <span class="blog-category cyber">Cybersecurity</span>
+                    <span class="blog-date">2024-06-03</span>
+                    <span class="blog-read-time">7 min read</span>
+                </div>
+                <h2 class="blog-title">Side-Channel Attacks: When the Algorithm Is Secure but the Hardware Betrays You</h2>
+                <p class="blog-excerpt">Your AES-256 implementation is mathematically perfect. Your RSA key is 4096 bits. But an attacker can extract your private key by measuring power consumption fluctuations, timing variations, or electromagnetic emissions. Side-channel attacks bypass the math entirely.</p>
+                <button class="blog-expand-btn" onclick="openBlogModal(6)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+            </div>
+            <div class="blog-full-content" id="blog-6-content">
+                <h3>What Is a Side-Channel Attack?</h3>
+                <p>A side-channel attack extracts secret information from the physical implementation of a cryptographic system rather than breaking the algorithm mathematically. The algorithm might be perfectly secure — the attack exploits information leaked by the hardware executing it: power draw, timing, electromagnetic radiation, even sound.</p>
+                <h3>Timing Attacks</h3>
+                <p>If a cryptographic operation takes slightly different amounts of time depending on secret key bits, an attacker can measure thousands of operations and statistically recover the key. Meltdown and Spectre used timing attacks against CPU caches to extract kernel memory from user space. The fix (constant-time implementations) requires programmers to be deeply aware of hardware behavior.</p>
+                <h3>Power Analysis (SPA and DPA)</h3>
+                <p><strong>Simple Power Analysis (SPA)</strong> directly observes a single power trace — the power consumption pattern reveals the algorithm's branching structure. <strong>Differential Power Analysis (DPA)</strong> is more powerful: by correlating power measurements across many operations with hypothetical key guesses, attackers can recover full AES keys from smart cards in minutes.</p>
+                <h3>Rowhammer: DRAM as an Attack Surface</h3>
+                <p>Rowhammer exploits a physical DRAM property: repeatedly reading the same memory row causes electrical interference in adjacent rows, flipping bits. This has been used to escalate privileges in browsers (via JavaScript), break out of VMs, and corrupt cryptographic keys. It's a hardware bug exploited at the software level.</p>
+                <h3>Countermeasures</h3>
+                <p>Constant-time programming (eliminate all secret-dependent branches and memory accesses), hardware security modules (HSMs) with power filtering and shielding, masking (randomize intermediate values in cryptographic computations), and noise injection. Modern SoCs include countermeasures, but implementation quality varies widely — especially in IoT devices.</p>
+            </div>
+        </div>
 
-<h3>Revolutionizing Education</h3>
+        <!-- BLOG 7: The Rise of AI -->
+        <div class="blog-card" id="blog-7">
+            <div class="blog-card-header">
+                <div class="blog-meta">
+                    <span class="blog-category ai">AI</span>
+                    <span class="blog-date">2024-03-20</span>
+                    <span class="blog-read-time">6 min read</span>
+                </div>
+                <h2 class="blog-title">The Rise of AI: How It's Changing Our Everyday Lives</h2>
+                <p class="blog-excerpt">Artificial Intelligence has moved from sci-fi to daily reality. From voice assistants to healthcare diagnostics, AI is reshaping how we live, work, and connect — raising profound questions about ethics, privacy, and what it means to be human in an automated world.</p>
+                <button class="blog-expand-btn" onclick="openBlogModal(7)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+            </div>
+            <div class="blog-full-content" id="blog-7-content">
+                <h3>AI in Daily Life</h3>
+                <p>Voice assistants like Siri and Google Assistant manage schedules, answer questions, and control smart home devices. Netflix and Spotify use recommendation algorithms that model your preferences with remarkable accuracy. Google Maps applies real-time traffic ML to route millions of drivers simultaneously. Amazon Go stores use computer vision to enable checkout-free shopping. AI has become the invisible infrastructure of modern convenience.</p>
+                <h3>Transforming Healthcare</h3>
+                <p>AI diagnostic systems can detect cancerous cells in radiology scans with accuracy matching or exceeding specialist radiologists. During COVID-19, machine learning dramatically accelerated vaccine candidate screening. Wearable devices monitor cardiac rhythms and detect atrial fibrillation in real time. AI drug discovery platforms like AlphaFold solved the protein folding problem that stumped biologists for 50 years.</p>
+                <h3>Revolutionizing Education</h3>
+                <p>Adaptive learning platforms personalize curriculum to individual learning velocity. Large language models serve as always-available tutors that can explain any concept at any level. Translation AI is demolishing language barriers in global education. The question is no longer whether AI will transform education, but how we ensure equitable access.</p>
+                <h3>The Ethics of AI</h3>
+                <p>Algorithmic bias in facial recognition disproportionately misidentifies people of color. Training data scraped without consent raises intellectual property questions. Autonomous weapons systems raise accountability problems when AI makes lethal decisions. The EU AI Act represents the world's most comprehensive attempt at AI governance — but regulation always lags innovation. The ethical frameworks we build now will define what kind of AI future we inhabit.</p>
+            </div>
+        </div>
 
-<p>AI is also changing how we learn. Platforms like Khan Academy and Duolingo use AI to adapt lessons to each student’s pace and style of learning. This makes education more personalized and engaging. Language translation tools powered by AI are breaking down communication barriers, and virtual tutors are offering instant help to students worldwide.
+        <!-- BLOG 8: Creative Inspiration -->
+        <div class="blog-card" id="blog-8">
+            <div class="blog-card-header">
+                <div class="blog-meta">
+                    <span class="blog-category creative">Creative</span>
+                    <span class="blog-date">2024-01-10</span>
+                    <span class="blog-read-time">4 min read</span>
+                </div>
+                <h2 class="blog-title">Finding Creative Inspiration at the Intersection of Art and Technology</h2>
+                <p class="blog-excerpt">The most interesting creative work happens at the boundary where disciplines collide. As a developer who also creates 3D art, I've found that technical thinking enhances creative vision — and vice versa. Constraints are not the enemy of creativity; they're the engine.</p>
+                <button class="blog-expand-btn" onclick="openBlogModal(8)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+            </div>
+            <div class="blog-full-content" id="blog-8-content">
+                <h3>The Constraint Paradox</h3>
+                <p>Infinite possibility is creatively paralyzing. The Blender viewport with its 3D infinity is less inspiring than the challenge of "make something meaningful within 500 polygons." Constraints force creative decisions. The best 3D art I've made emerged from technical limitations — making the limitation a visible feature of the aesthetic.</p>
+                <h3>Cross-Domain Pollination</h3>
+                <p>My quantum computing research directly influenced my 3D art style. Superposition visualized as overlapping translucent geometries. Entanglement represented as invisible threads that constrain two objects' transformations. The technical concept became the visual metaphor. The reverse is equally true: thinking about light and shadow in 3D shaders made me better at understanding signal propagation in security contexts.</p>
+                <h3>The Maker's Flow State</h3>
+                <p>Whether writing assembly code, sculpting a mesh in Blender, or designing a cryptographic protocol, the flow state feels identical: complete absorption, time distortion, a sense that the work is thinking itself into existence through your hands. Protecting and cultivating that state — turning off notifications, respecting deep work blocks — is the most important creative productivity hack.</p>
+                <h3>Staying Curious as a Practice</h3>
+                <p>Inspiration isn't a thing that happens to you — it's a practice. I maintain a curiosity log: interesting papers, unusual problems, aesthetic fragments, code patterns that feel elegant. When I'm stuck, the log is always full of seeds. Creativity is less about waiting for lightning and more about building a very large lightning rod.</p>
+            </div>
+        </div>
 
-Whether you’re studying for school or learning a new skill, AI is making it easier and more accessible than ever before.</p>
+    </div>
 
-<h3>AI at Work</h3>
+    <!-- Blog Modal -->
+    <div id="blogModal" role="dialog" aria-modal="true">
+        <div class="modal-panel" id="modalPanel">
+            <button class="modal-close" id="modalClose" aria-label="Close">&#x2715;</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
 
-<p>In the workplace, AI is automating repetitive tasks, giving people more time to focus on creative and strategic projects. Tools like Grammarly help improve written communication, while data analytics platforms powered by AI help businesses make smarter decisions.
-
-Of course, the rise of AI at work also brings challenges. Some jobs might be replaced by automation, but new roles in AI development, data science, and ethics are emerging. Upskilling and learning new technologies will be key to staying relevant in this new landscape.</p>
-
-<h3>The Ethics of AI</h3>
-
-<p>As AI becomes more integrated into our lives, it raises some tough ethical questions. How do we ensure data privacy? What happens when algorithms show bias? And how do we prevent the misuse of AI for harmful purposes?
-
-Governments and organizations are stepping up to tackle these issues. For example, the European Union’s AI Act aims to make AI systems safe, transparent, and respectful of fundamental rights. Building trust in AI means making sure it’s used responsibly and fairly.</p>
-
-<h3>What’s Next for AI?</h3>
-
-<p>The possibilities for AI are endless. Imagine self-driving cars becoming mainstream or entire cities running on AI-powered systems to improve traffic, energy use, and public services. These innovations promise to make our lives more efficient and connected.
-
-However, with great power comes great responsibility. As AI continues to grow, we need to balance innovation with thoughtful consideration of its societal and ethical impact.</p>
-
-<h3>Wrapping Up</h3>
-
-<p>AI is more than just a technological advancement; it’s a transformation of how we live, work, and connect with the world. While there are challenges to navigate, the opportunities AI offers are extraordinary. By embracing it responsibly, we can build a smarter and more inclusive future for everyone.</p>
-
-        </article>
-        <article>
-            <h2>How to Find Inspiration for Your Next Creative Project:</h2>
-            <p>Finding inspiration for your next creative project doesn’t have to be difficult. By trying new things, observing your surroundings, 
-                tapping into your emotions, and staying curious, you can uncover ideas that genuinely excite and motivate you. Creativity is a journey, 
-                not a finish line—so take your time, enjoy the ride, and let inspiration come to you naturally.<a href="#">Read more...</a></p>
-        </article>
-    </main>
-
+    <!-- Footer -->
     <footer>
         <div class="footer-container">
-            <div class="copyright">&copy; 2025 Abhi Blogs. All rights reserved.</div>
-            <div class="social-links">
-                <a href="https://github.com/Abhi-0888/Abhi.github.io" target="_blank" rel="noopener noreferrer">
-                    <img src="gthub.svg" alt="GitHub" class="social-icon">
-                </a>
-                <a href="https://www.linkedin.com/in/prince-abisekh/" target="_blank" rel="noopener noreferrer">
-                    <img src="lkd.svg" alt="LinkedIn" class="social-icon">
-                </a>
-                <a href="https://www.youtube.com/@princeabhi888" target="_blank" rel="noopener noreferrer">
-                    <img src="ytv.svg" alt="YouTube" class="social-icon">
-                </a>
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <img src="My Logo.png" alt="Logo" class="footer-logo" style="height:52px;filter:invert(1) drop-shadow(0 0 5px rgba(0,229,255,0.4));">
+                    <p>Cybersecurity specialist &amp; quantum computing researcher.</p>
+                </div>
+                <div class="footer-links-grid">
+                    <div>
+                        <h4>Navigate</h4>
+                        <a href="index.html">Home</a>
+                        <a href="index.html#projects">Projects</a>
+                        <a href="index.html#papers">Papers</a>
+                        <a href="My arts.html">Arts</a>
+                    </div>
+                    <div>
+                        <h4>Connect</h4>
+                        <a href="https://github.com/Abhi-0888" target="_blank">GitHub</a>
+                        <a href="https://www.linkedin.com/in/prince-abisekh/" target="_blank">LinkedIn</a>
+                        <a href="mailto:abisekh098@gmail.com">Email</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="copyright">&copy; 2025 Abisekh. All rights reserved.</div>
+                <div class="social-links">
+                    <a href="https://github.com/Abhi-0888" target="_blank" rel="noopener noreferrer">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                    </a>
+                    <a href="https://www.linkedin.com/in/prince-abisekh/" target="_blank" rel="noopener noreferrer">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    </a>
+                    <a href="https://www.youtube.com/@princeabhi888" target="_blank" rel="noopener noreferrer">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    </a>
+                </div>
             </div>
         </div>
     </footer>
+
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script>
+    const BLOG_DATA = {
+        1: {
+            category: 'Quantum', cls: 'quantum', date: '2024-11-15', read: '8 min read',
+            title: 'Quantum Entanglement: The Spooky Action Powering Tomorrow\'s Cryptography',
+            body: document.getElementById('blog-1-content').innerHTML
+        },
+        2: {
+            category: 'Cybersecurity', cls: 'cyber', date: '2024-10-22', read: '6 min read',
+            title: 'Zero-Trust Architecture: Why "Never Trust, Always Verify" Is the Only Sane Security Model',
+            body: document.getElementById('blog-2-content').innerHTML
+        },
+        3: {
+            category: 'Quantum', cls: 'quantum', date: '2024-09-08', read: '10 min read',
+            title: 'Harvest Now, Decrypt Later: How Quantum Computers Will Break RSA and What We Do About It',
+            body: document.getElementById('blog-3-content').innerHTML
+        },
+        4: {
+            category: 'AI + Security', cls: 'ai', date: '2024-08-30', read: '7 min read',
+            title: 'Autonomous AI Security Agents: Building Self-Healing Defense Systems',
+            body: document.getElementById('blog-4-content').innerHTML
+        },
+        5: {
+            category: 'Quantum Physics', cls: 'quantum', date: '2024-07-14', read: '9 min read',
+            title: 'Quantum Particles: From Superposition to Qubits — The Physics Behind the Computing Revolution',
+            body: document.getElementById('blog-5-content').innerHTML
+        },
+        6: {
+            category: 'Cybersecurity', cls: 'cyber', date: '2024-06-03', read: '7 min read',
+            title: 'Side-Channel Attacks: When the Algorithm Is Secure but the Hardware Betrays You',
+            body: document.getElementById('blog-6-content').innerHTML
+        },
+        7: {
+            category: 'AI', cls: 'ai', date: '2024-03-20', read: '6 min read',
+            title: 'The Rise of AI: How It\'s Changing Our Everyday Lives',
+            body: document.getElementById('blog-7-content').innerHTML
+        },
+        8: {
+            category: 'Creative', cls: 'creative', date: '2024-01-10', read: '4 min read',
+            title: 'Finding Creative Inspiration at the Intersection of Art and Technology',
+            body: document.getElementById('blog-8-content').innerHTML
+        }
+    };
+
+    const modal    = document.getElementById('blogModal');
+    const panel    = document.getElementById('modalPanel');
+    const content  = document.getElementById('modalContent');
+    const closeBtn = document.getElementById('modalClose');
+
+    function openBlogModal(id) {
+        const p = BLOG_DATA[id];
+        if (!p) return;
+        content.innerHTML = `
+            <span class="modal-category ${p.cls}">${p.category}</span>
+            <h2 class="modal-title">${p.title}</h2>
+            <div class="modal-meta">
+                <span>&#128197; ${p.date}</span>
+                <span>&#9201; ${p.read}</span>
+            </div>
+            <div class="modal-body">${p.body}</div>`;
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        panel.scrollTop = 0;
+    }
+
+    function closeBlogModal() {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    closeBtn.addEventListener('click', closeBlogModal);
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) closeBlogModal();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeBlogModal();
+    });
+    </script>
+
+    <!-- Agent FAB -->
+    <button class="agent-fab" id="agentFab" aria-label="Open Agent">
+        <div class="agent-fab-ring"></div>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="10" rx="2"/>
+            <circle cx="12" cy="5" r="2"/>
+            <path d="M12 7v4"/>
+            <line x1="8" y1="16" x2="8" y2="16" stroke-width="3" stroke-linecap="round"/>
+            <line x1="12" y1="16" x2="12" y2="16" stroke-width="3" stroke-linecap="round"/>
+            <line x1="16" y1="16" x2="16" y2="16" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+    </button>
+
+    <!-- Agent Panel -->
+    <div class="agent-panel" id="agentPanel">
+        <div class="agent-panel-header">
+            <div class="agent-status-dot"></div>
+            <h4>My AI Agent</h4>
+            <span>&#9679; ACTIVE</span>
+            <button class="agent-panel-close" id="agentPanelClose">&#x2715;</button>
+        </div>
+        <div class="agent-panel-body">
+            <div class="agent-teleport-area">
+                <p class="agent-teleport-text">Let's teleport to the virtual world</p>
+                <a href="http://localhost:5173" target="_blank" class="agent-launch-btn">
+                    <span>Enter</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+    (function() {
+        var fab  = document.getElementById('agentFab');
+        var pan  = document.getElementById('agentPanel');
+        var cls  = document.getElementById('agentPanelClose');
+        if (!fab || !pan) return;
+        fab.addEventListener('click', function() {
+            var open = pan.classList.toggle('open');
+            fab.classList.toggle('active', open);
+        });
+        cls.addEventListener('click', function(e) {
+            e.stopPropagation();
+            pan.classList.remove('open');
+            fab.classList.remove('active');
+        });
+        document.addEventListener('click', function(e) {
+            if (!pan.contains(e.target) && e.target !== fab && !fab.contains(e.target)) {
+                pan.classList.remove('open');
+                fab.classList.remove('active');
+            }
+        });
+    })();
+    </script>
 </body>
 </html>
