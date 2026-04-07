@@ -2588,12 +2588,12 @@ form button:hover {
     transition: color 0.15s, text-shadow 0.15s, font-size 0.15s;
     will-change: transform;
     user-select: none;
-    animation: infinitySpin 4s linear infinite;
+    animation: infinityPulse 3s ease-in-out infinite;
 }
 
-@keyframes infinitySpin {
-    0%   { transform: translate(-50%, -50%) rotate(0deg);   }
-    100% { transform: translate(-50%, -50%) rotate(360deg); }
+@keyframes infinityPulse {
+    0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+    50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.1); }
 }
 
 .cursor-ring {
