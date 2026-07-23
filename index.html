@@ -78,7 +78,7 @@
             </div>
             <div class="hero-image" data-animate="fade-left">
                 <div class="image-gradient"></div>
-                <img src="My pic_New bg.png" alt="Abisekh's profile">
+                <canvas id="avatar-canvas"></canvas>
                 <div class="image-decoration"></div>
             </div>
         </div>
@@ -696,8 +696,17 @@
         </div>
     </div>
 
+    <!-- Import map for Three.js ES modules -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
     <script>
     (function() {
         const fab   = document.getElementById('agentFab');

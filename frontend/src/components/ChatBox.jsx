@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import useGameStore from '../stores/gameStore'
 
 export default function ChatBox({ setIsThinking }) {
   const [messages, setMessages] = useState([
@@ -259,6 +260,8 @@ export default function ChatBox({ setIsThinking }) {
             value={inputMessage}
             onChange={(e) => setInputMessage(e.target.value)}
             onKeyPress={handleKeyPress}
+            onFocus={() => useGameStore.getState().setChatState({ isActive: true })}
+            onBlur={() => useGameStore.getState().setChatState({ isActive: false })}
             placeholder="Type your message..."
             className="flex-1 bg-black/60 backdrop-blur-xl rounded-xl px-4 py-3 text-neon-blue border border-neon-blue/30 focus:border-neon-blue focus:outline-none focus:ring-2 focus:ring-neon-blue/50 placeholder:text-gray-500 resize-none"
             rows="1"

@@ -1,6 +1,10 @@
 // ========================================
 // ABISEKH PORTFOLIO - CYBER/QUANTUM THEME
 // ========================================
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ===== MATRIX RAIN CANVAS =====
 (function initMatrixRain() {
@@ -20,7 +24,7 @@
         W = canvas.width = window.innerWidth;
         H = canvas.height = window.innerHeight;
         cols = Math.floor(W / COL_W);
-        drops = Array.from({length: cols}, () => Math.random() * -50);
+        drops = Array.from({length: cols}, () => Math.random() * -100);
         speeds = Array.from({length: cols}, () => 0.3 + Math.random() * 0.7);
     }
 
@@ -389,5 +393,104 @@ document.querySelectorAll('.paper-card').forEach(card => {
         ripple.style.top  = e.clientY + 'px';
         document.body.appendChild(ripple);
         setTimeout(() => ripple.remove(), 600);
+    });
+})();
+
+// ===== 3D AVATAR =====
+
+(function initAvatar() {
+    const canvas = document.getElementById('avatar-canvas');
+    if (!canvas) return;
+
+    const scene = new THREE.Scene();
+    
+    const camera = new THREE.PerspectiveCamera(
+        20, 
+        canvas.clientWidth / canvas.clientHeight, 
+        0.1, 
+        1000
+    );
+    camera.position.z = 60;
+    camera.position.y = 1.5;
+
+    const renderer = new THREE.WebGLRenderer({ 
+        canvas: canvas, 
+        alpha: true, 
+        antialias: true 
+    });
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+
+    // Orbit Controls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.enablePan = true;
+    controls.minDistance = 0;
+    controls.maxDistance = 10;
+    controls.target.set(0, 0.75, 0);
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const directionalLight1 = new THREE.DirectionalLight(0x00e5ff, 1);
+    directionalLight1.position.set(5, 5, 5);
+    scene.add(directionalLight1);
+
+    const directionalLight2 = new THREE.DirectionalLight(0x9d4edd, 0.8);
+    directionalLight2.position.set(-5, 5, -5);
+    scene.add(directionalLight2);
+
+    // Load model with Draco support
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://unpkg.com/three@0.160.0/examples/jsm/libs/draco/');
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+    let model;
+    loader.load(
+        'models/Abhi.glb',
+        (gltf) => {
+            model = gltf.scene;
+            // Debug log to see model dimensions and center
+            const box = new THREE.Box3().setFromObject(model);
+            const size = box.getSize(new THREE.Vector3());
+            const center = box.getCenter(new THREE.Vector3());
+            console.log('Model size:', size);
+            console.log('Model center:', center);
+            
+            // Scale to fit vertically with plenty of padding
+            const scale = 0.65/ size.y;
+            model.scale.setScalar(scale);
+            
+            // Center and adjust position to show full body
+            model.position.sub(center.multiplyScalar(scale));
+            model.position.x +=0.0; // Lift slightly up
+            scene.add(model);
+        },
+        undefined,
+        (error) => {
+            console.error('An error happened loading the model:', error);
+        }
+    );
+
+    // Animation loop
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        if (model) {
+            model.rotation.y += 0.005;
+        }
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    // Handle resize
+    window.addEventListener('resize', () => {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height);
     });
 })();

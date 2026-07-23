@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import Agent3D from './components/Agent3D'
 import ChatBox from './components/ChatBox'
+import useGameStore from './stores/gameStore'
+import VirtualJoystick from './components/ui/VirtualJoystick'
 
 function App() {
   const [isThinking, setIsThinking] = useState(false)
@@ -13,6 +15,12 @@ function App() {
     }, 3000)
     return () => clearTimeout(timer)
   }, [])
+
+  // Sync isThinking to gameStore
+  useEffect(() => {
+    useGameStore.getState().setChatState({ isProcessing: isThinking })
+  }, [isThinking])
+
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
@@ -81,6 +89,8 @@ function App() {
           <p>Status: Active</p>
         </div>
       </div>
+
+      <VirtualJoystick />
     </div>
   )
 }

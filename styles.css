@@ -470,6 +470,18 @@ nav.scrolled {
     border: 1px solid var(--border);
 }
 
+#avatar-canvas {
+    position: relative;
+    width: 85%;
+    max-width: 380px;
+    height: 380px;
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    z-index: 1;
+    aspect-ratio: 1/1;
+}
+
 .image-decoration {
     position: absolute;
     top: -10px;
