@@ -5,252 +5,200 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Digital Art Gallery - Abisekh</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="arts.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        /* Art piece numbering badge */
-        .art-number {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: rgba(99, 102, 241, 0.15);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            color: #818cf8;
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 700;
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-        /* Gallery section title */
-        .gallery-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-        .gallery-header h2 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2rem;
-            font-weight: 700;
-            color: #f8fafc;
-        }
-        .gallery-header h2 span {
-            background: linear-gradient(135deg, #6366f1, #a855f7, #06b6d4);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-        .gallery-header p {
-            color: #94a3b8;
-            margin-top: 0.5rem;
-        }
-        /* Preview subtitle */
-        .preview-subtitle {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.4rem 1.2rem;
-            border-radius: 2rem;
-            background: rgba(99, 102, 241, 0.1);
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            color: #818cf8;
-            font-size: 0.8rem;
-            font-weight: 500;
-            margin-bottom: 2rem;
-            animation: fadeInUp 1s ease 0.4s backwards;
-        }
-        /* Back to top button */
-        .back-to-top {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: rgba(99, 102, 241, 0.9);
-            color: white;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
-        }
-        .back-to-top.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        .back-to-top:hover {
-            background: rgba(99, 102, 241, 1);
-            transform: translateY(-3px);
-        }
-        /* Divider line between art pieces */
-        .art-divider {
-            max-width: 1200px;
-            margin: 0 auto;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.15), transparent);
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
 </head>
-<body class="art-body">
-    <!-- Navigation -->
-    <nav class="art-nav">
-        <div class="art-nav-container">
+<body class="art-page">
+    <!-- Scan-line overlay -->
+    <div class="scan-line-overlay"></div>
+    <!-- Cursor glow -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <!-- Ambient orbs -->
+    <div class="art-ambient art-ambient--cyan" aria-hidden="true"></div>
+    <div class="art-ambient art-ambient--purple" aria-hidden="true"></div>
+    <!-- Star canvas -->
+    <canvas id="starCanvas" aria-hidden="true"></canvas>
+
+    <!-- Navigation — same as index.html -->
+    <nav id="navbar">
+        <div class="nav-container">
             <div class="logo">
-                <img src="My Logo.png" alt="Logo" style="height:48px;filter:invert(1) drop-shadow(0 0 6px rgba(0,229,255,0.5));">
+                <img src="My Logo.png" alt="Abhi Logo" style="height:48px;filter:invert(1) drop-shadow(0 0 6px rgba(0,229,255,0.5));">
             </div>
-            <div class="art-nav-links">
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links" id="navLinks">
                 <a href="index.html">Home</a>
-                <a href="#gallery" class="active">Arts</a>
+                <a href="index.html#about">About</a>
+                <a href="index.html#skills">Skills</a>
                 <a href="index.html#projects">Projects</a>
-                <a href="mailto:abisekh098@gmail.com">Contact</a>
+                <a href="index.html#papers">Papers</a>
+                <a href="My arts.html" class="active">Arts</a>
+                <a href="blogs.html">Blog</a>
+                <a href="index.html#contact">Contact</a>
             </div>
         </div>
     </nav>
 
-    <!-- Preview Section -->
-    <section id="home">
-        <div class="preview-section">
-            <div class="preview-content">
-                <div class="preview-subtitle">4 Original Art Pieces</div>
-                <h1>Crafting Digital Dreams</h1>
-                <p>Hello everyone, Welcome to my digital art Library where imagination meets technology. I have crafted each piece with passion, 
-                    pushing the boundaries of 3D artistry to create immersive visual experiences.</p>
+    <!-- Hero -->
+    <section class="art-hero">
+        <div class="art-hero-content">
+            <span class="art-hero-badge">✦ 4 Original Art Pieces</span>
+            <h1>Crafting <span class="gradient-text">Digital Dreams</span></h1>
+            <p>Welcome to my digital art library where imagination meets technology. Each piece is crafted with passion, pushing the boundaries of 3D artistry.</p>
+            <div class="art-scroll-hint">
+                <span>Explore the collection</span>
+                <div class="chevron"></div>
             </div>
         </div>
     </section>
 
-    <!-- Gallery Section -->
-    <section class="gallery-section" id="gallery">
-        <div class="gallery-header">
-            <h2>The <span>Collection</span></h2>
+    <!-- Stats -->
+    <div class="art-stats-bar">
+        <div class="art-stat">
+            <div class="art-stat-value">4</div>
+            <div class="art-stat-label">Original Pieces</div>
+        </div>
+        <div class="art-stat">
+            <div class="art-stat-value">3D</div>
+            <div class="art-stat-label">Digital Art</div>
+        </div>
+        <div class="art-stat">
+            <div class="art-stat-value">2025</div>
+            <div class="art-stat-label">Collection</div>
+        </div>
+    </div>
+
+    <!-- Collage Gallery -->
+    <section class="collage-gallery" id="gallery">
+        <div class="collage-header">
+            <h2>The <span class="gradient-text">Collection</span></h2>
             <p>Each piece tells a story about the human experience</p>
         </div>
 
-        <!-- Model 1 - Description Right -->
-        <div class="model-showcase right-desc">
-            <div class="model-display">
-                <img src="art1.jpeg" alt="Soulful Sphere">
-            </div>
-            <div class="model-description">
-                <div class="art-number">01</div>
-                <h2>Eclipse of the Soul</h2>
-                <p>"Threshold of Becoming" reminds us that the journey from despair to hope is not linear or easy. It is a delicate balance, 
-                    where acknowledging the pain of the past coexists with embracing the possibilities of the future. The scars we carry do not 
-                    define us as broken; instead, they become a map—a testament to our strength and resilience. Standing at the threshold, the 
-                    choice is ours to step forward into growth or remain tethered to the void. In this liminal space, we discover that hope is 
-                    not the absence of despair, but the courage to hold both and move forward.</p>
-                <div class="tech-specs">
-                    <span>journey</span>
-                    <span>Celestial Sphere</span>
-                    <span>2025</span>
+        <div class="collage-grid">
+            <!-- Art 1 -->
+            <div class="collage-card collage-card--large" data-tilt>
+                <div class="collage-pin" aria-hidden="true"></div>
+                <div class="collage-card-inner">
+                    <img src="art1.jpeg" alt="Eclipse of the Soul" loading="lazy">
+                    <div class="collage-card-glow"></div>
+                    <div class="collage-card-overlay">
+                        <span class="collage-number">01</span>
+                        <h3>Eclipse of the Soul</h3>
+                        <p>Threshold of Becoming — the journey from despair to hope</p>
+                        <div class="collage-tags"><span>Journey</span><span>Celestial</span><span>2025</span></div>
+                        <button class="collage-expand" data-index="0">View Full ↗</button>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="art-divider"></div>
-
-        <!-- Model 2 - Description Left -->
-        <div class="model-showcase left-desc">
-            <div class="model-description">
-                <div class="art-number">02</div>
-                <h2>The Weight of Time</h2>
-                <p>"Bearer of Time" is a poignant reminder that we all carry the weight of time—the dreams that propel us forward and the regrets 
-                    that try to anchor us in place. The dual flow of sand within the hourglass reflects the constant interplay between creation 
-                    and loss, between hope and grief.</p>
-
-                    <p>The shifting landscape symbolizes the fluidity of time and how our past, present, and future are not distinct but 
-                        interconnected. The flowers that bloom, the decay that occurs, and the steps that disappear—all represent the impermanence 
-                        and complexity of our choices.</p>
-                    
-                    <p>This artwork invites us to embrace the paradox of time: that while we cannot escape the weight of our past, we can still 
-                        plant seeds of beauty and meaning in the steps we take forward. It asks us to carry our hourglass not as a burden but as 
-                        a symbol of our power to create, to endure, and to transform. The message is clear: though time flows in both directions, 
-                        the journey is ours to shape.</p>
-                <div class="tech-specs">
-                    <span>Time</span>
-                    <span>shape journey</span>
-                    <span>2025</span>
+            <!-- Art 2 -->
+            <div class="collage-card collage-card--tall" data-tilt>
+                <div class="collage-pin" aria-hidden="true"></div>
+                <div class="collage-card-inner">
+                    <img src="art2.jpeg" alt="The Weight of Time" loading="lazy">
+                    <div class="collage-card-glow"></div>
+                    <div class="collage-card-overlay">
+                        <span class="collage-number">02</span>
+                        <h3>The Weight of Time</h3>
+                        <p>Bearer of Time — the constant interplay between creation and loss</p>
+                        <div class="collage-tags"><span>Time</span><span>Journey</span><span>2025</span></div>
+                        <button class="collage-expand" data-index="1">View Full ↗</button>
+                    </div>
                 </div>
             </div>
-            <div class="model-display">
-                <img src="art2.jpeg" alt="Time">
-            </div>
-        </div>
 
-        <div class="art-divider"></div>
-
-        <!-- Model 3 - Description Right -->
-        <div class="model-showcase right-desc">
-            <div class="model-display">
-                <img src="art3.jpg" alt="Dream Pulse">
-            </div>
-            <div class="model-description">
-                <div class="art-number">03</div>
-                <h2>The Archive of Forgotten Dreams</h2>
-                <p>"The Library of Lost Dreams" speaks to the unspoken yearnings and forsaken aspirations that reside within every soul. It reminds us that 
-                    even the dreams we abandon never truly disappear; they wait, preserved within us, glowing faintly with the hope of rediscovery.</p>
-
-                    <p>The act of opening the jar and releasing the dream symbolizes the courage to confront what we've lost, to reclaim forgotten parts of 
-                        ourselves, and to breathe life back into what once seemed impossible. It is a reminder that our capacity to dream is infinite, and 
-                        even a single rekindled hope has the power to transform not only our own world but the worlds of those around us.</p>
-                    
-                    <p>The message is clear: no dream is ever truly lost. The library is vast, but it is not beyond our reach. Each jar holds the potential 
-                        to rewrite our stories, one dream at a time.</p>
-                <div class="tech-specs">
-                    <span>Dreams</span>
-                    <span>infinite</span>
-                    <span>2025</span>
+            <!-- Art 3 -->
+            <div class="collage-card collage-card--wide" data-tilt>
+                <div class="collage-pin" aria-hidden="true"></div>
+                <div class="collage-card-inner">
+                    <img src="art3.jpg" alt="Archive of Forgotten Dreams" loading="lazy">
+                    <div class="collage-card-glow"></div>
+                    <div class="collage-card-overlay">
+                        <span class="collage-number">03</span>
+                        <h3>The Archive of Forgotten Dreams</h3>
+                        <p>Even the dreams we abandon never truly disappear</p>
+                        <div class="collage-tags"><span>Dreams</span><span>Infinite</span><span>2025</span></div>
+                        <button class="collage-expand" data-index="2">View Full ↗</button>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="art-divider"></div>
-
-        <!-- Model 4 - Description Left -->
-        <div class="model-showcase left-desc">
-            <div class="model-description">
-                <div class="art-number">04</div>
-                <h2>The Bridge Between Shadows</h2>
-                <p>"The Bridge of Becoming" speaks to the universal human experience of transition, of standing at the crossroads between the 
-                    past and the future. The shadowed figure represents the fears and regrets that tether us to what was, while the luminous 
-                    figure embodies the potential for healing, growth, and the courage to move forward.</p>
-
-                <p>The bridge itself is a poignant reminder that transformation is not a clean slate but a journey built upon the fragments of 
-                    who we have been. Each step requires balance, vulnerability, and the willingness to confront both the beauty and pain of 
-                    our memories.</p>
-                    
-                <p>This artwork challenges the viewer to face their own chasm and ask: Will you let the shadows hold you back, or will you take 
-                    the first step toward the light? The message is one of empowerment: while the journey may be precarious, it is also deeply 
-                    transformative. The bridge does not demand perfection, only the courage to cross.</p>
-                <div class="tech-specs">
-                    <span>Bridge</span>
-                    <span>Quantum</span>
-                    <span>2025</span>
+            <!-- Art 4 -->
+            <div class="collage-card collage-card--medium" data-tilt>
+                <div class="collage-pin" aria-hidden="true"></div>
+                <div class="collage-card-inner">
+                    <img src="art4.jpeg" alt="The Bridge Between Shadows" loading="lazy">
+                    <div class="collage-card-glow"></div>
+                    <div class="collage-card-overlay">
+                        <span class="collage-number">04</span>
+                        <h3>The Bridge Between Shadows</h3>
+                        <p>Transformation is a journey built upon the fragments of who we have been</p>
+                        <div class="collage-tags"><span>Bridge</span><span>Quantum</span><span>2025</span></div>
+                        <button class="collage-expand" data-index="3">View Full ↗</button>
+                    </div>
                 </div>
-            </div>
-            <div class="model-display">
-                <img src="art4.jpeg" alt="shadows">
             </div>
         </div>
     </section>
 
-    <!-- Back to Top Button -->
-    <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    <!-- Lightbox Modal -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightboxClose">✕</button>
+        <button class="lightbox-prev" id="lightboxPrev">‹</button>
+        <button class="lightbox-next" id="lightboxNext">›</button>
+        <div class="lightbox-content">
+            <img id="lightboxImg" src="" alt="">
+            <div class="lightbox-info" id="lightboxInfo">
+                <span class="lightbox-number"></span>
+                <h2></h2>
+                <p class="lightbox-desc"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer (same as index.html) -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <img src="My Logo.png" alt="Logo" class="footer-logo" style="height:52px;filter:invert(1) drop-shadow(0 0 5px rgba(0,229,255,0.4));">
+                    <p>Cybersecurity specialist & quantum computing researcher — building the secure systems of tomorrow.</p>
+                </div>
+                <div class="footer-links-grid">
+                    <div>
+                        <h4>Navigate</h4>
+                        <a href="index.html">Home</a>
+                        <a href="index.html#about">About</a>
+                        <a href="index.html#projects">Projects</a>
+                        <a href="index.html#papers">Papers</a>
+                        <a href="My arts.html">Arts</a>
+                        <a href="blogs.html">Blog</a>
+                    </div>
+                    <div>
+                        <h4>Connect</h4>
+                        <a href="https://github.com/Abhi-0888" target="_blank">GitHub</a>
+                        <a href="https://www.linkedin.com/in/prince-abisekh/" target="_blank">LinkedIn</a>
+                        <a href="https://www.youtube.com/@princeabhi888" target="_blank">YouTube</a>
+                        <a href="mailto:abisekh098@gmail.com">Email</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="copyright">&copy; 2025 Abisekh. All rights reserved.</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
     </button>
 
-    <script src="script.js"></script>
+    <script src="arts.js"></script>
 </body>
 </html>
