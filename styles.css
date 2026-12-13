@@ -470,60 +470,9 @@ nav.scrolled {
     border: 1px solid var(--border);
 }
 
-/* ===== LIVING SKETCH PORTRAIT ===== */
-#living-sketch {
-    position: relative;
-    width: 85%;
-    max-width: 380px;
-    height: 380px;
-    border-radius: 1.5rem;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--border);
-    z-index: 1;
-    aspect-ratio: 1/1;
-    overflow: hidden;
-    cursor: none;
-    transform-style: preserve-3d;
-    transition: transform 0.1s ease-out;
-}
-
-#sketch-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 1.5rem;
-    display: block;
-}
-
-/* Sweep highlight overlay — handled by JS but styled here */
-#living-sketch::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 1.5rem;
-    pointer-events: none;
-    background: linear-gradient(
-        115deg,
-        transparent 30%,
-        rgba(255,255,255,0.06) 50%,
-        transparent 70%
-    );
-    opacity: 0;
-    transition: opacity 0.6s ease;
-}
-
-#living-sketch.sweep-active::after {
-    opacity: 1;
-}
-
-@media (max-width: 768px) {
-    #living-sketch {
-        width: 75%;
-        max-width: 300px;
-        height: 300px;
-    }
-}
+/* ===== LIVING SKETCH (legacy — element removed, kept for reference only) =====
+   Hero now uses #avatar-canvas (img tag) + scroll sketch in #sketch section.
+   ============================================================================= */
 
 .image-decoration {
     position: absolute;
@@ -1298,6 +1247,198 @@ footer::before {
     }
 }
 
+
+/* ============================================
+   HERO SKETCH PORTRAIT + FX LAYER
+   ============================================ */
+
+/* ===== SKETCH PORTRAIT — lives inside .hero-image ===== */
+.sketch-portrait {
+    position: relative;
+    width: 85%;
+    max-width: 380px;
+    aspect-ratio: 1 / 1;
+    border-radius: 1.5rem;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    z-index: 1;
+    overflow: visible;
+    transform-style: preserve-3d;
+    transition: transform 0.08s ease-out;
+    filter: drop-shadow(0 0 10px rgba(0,229,255,.25));
+}
+
+.sketch-portrait canvas,
+.sketch-portrait .sketch-fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 1.5rem;
+    display: block;
+}
+
+.sketch-fallback {
+    display: none;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .4s;
+}
+
+/* viewfinder brackets — appear once complete */
+.sketch-portrait::before,
+.sketch-portrait::after,
+.sketch-portrait .br1,
+.sketch-portrait .br2 {
+    content: "";
+    position: absolute;
+    width: 7%;
+    aspect-ratio: 1;
+    border: 2px solid var(--primary);
+    opacity: 0;
+    transition: opacity .6s ease, inset .8s cubic-bezier(.2,.8,.2,1);
+    box-shadow: 0 0 10px rgba(0,229,255,.5);
+    z-index: 2;
+}
+.sketch-portrait::before { top: 4%;    left: 4%;  border-right: 0; border-bottom: 0; }
+.sketch-portrait::after  { bottom: 4%; right: 4%; border-left: 0;  border-top: 0;   }
+.sketch-portrait .br1    { top: 4%;    right: 4%; border-left: 0;  border-bottom: 0;}
+.sketch-portrait .br2    { bottom: 4%; left: 4%;  border-right: 0; border-top: 0;   }
+
+.sketch-portrait.complete::before,
+.sketch-portrait.complete::after,
+.sketch-portrait.complete .br1,
+.sketch-portrait.complete .br2 { opacity: .85; }
+
+/* orbit ring */
+.sketch-ring {
+    position: absolute;
+    inset: -4%;
+    border-radius: 50%;
+    border: 1px dashed rgba(0,229,255,.2);
+    animation: sketchSpin 40s linear infinite;
+    pointer-events: none;
+}
+.sketch-ring::after {
+    content: "";
+    position: absolute;
+    top: -4px; left: 50%;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 12px 3px var(--primary);
+}
+@keyframes sketchSpin { to { transform: rotate(360deg); } }
+
+/* pen tip */
+.sketch-pen {
+    position: absolute;
+    width: 0; height: 0;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity .2s;
+    pointer-events: none;
+}
+.sketch-pen::before {
+    content: "";
+    position: absolute;
+    width: 12px; height: 12px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px 3px var(--primary), 0 0 28px 10px rgba(0,229,255,.5);
+}
+.sketch-pen::after {
+    content: "";
+    position: absolute;
+    width: 40px; height: 40px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: 1px solid rgba(0,229,255,.65);
+    animation: penPulse 1s ease-out infinite;
+}
+@keyframes penPulse {
+    from { transform: scale(.4); opacity: 1; }
+    to   { transform: scale(1.4); opacity: 0; }
+}
+
+@media (max-width: 768px) {
+    .sketch-portrait {
+        width: 75%;
+        max-width: 300px;
+    }
+}
+
+/* ===== PARALLAX ORBS ===== */
+.fx-orb {
+    position: fixed;
+    z-index: 0;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: .15;
+    pointer-events: none;
+    will-change: transform;
+}
+.fx-orb.a { width: 46vmax; height: 46vmax; left: -14vmax; top: 10vh;  background: #00e5ff; }
+.fx-orb.b { width: 40vmax; height: 40vmax; right: -12vmax; top: 50vh; background: #9d4edd; }
+
+/* ===== INK TRAIL ===== */
+#fxTrail {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9998;
+}
+
+/* ===== CARD SPOTLIGHT ===== */
+.fx-spot {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .3s;
+    background: radial-gradient(380px circle at var(--mx,50%) var(--my,50%), rgba(0,229,255,.14), transparent 45%);
+}
+.info-card:hover > .fx-spot,
+.project-card:hover > .fx-spot,
+.skill-category:hover > .fx-spot { opacity: 1; }
+.info-card, .project-card, .skill-category { position: relative; }
+
+/* ===== SECTION TITLE UNDERLINE ===== */
+.section-title .fx-line {
+    display: block;
+    height: 3px;
+    width: 0;
+    margin-top: .6rem;
+    border-radius: 3px;
+    background: var(--gradient-primary);
+    box-shadow: 0 0 14px rgba(0,229,255,.7);
+    transition: width 1.1s cubic-bezier(.2,.8,.2,1) .25s;
+}
+.section-title.fx-in .fx-line { width: 120px; }
+
+/* ===== STAGGERED SKILL TAGS ===== */
+.skill-tag.fx-pre {
+    opacity: 0;
+    transform: translateY(14px) scale(.9);
+}
+.skill-tag {
+    transition: opacity .5s, transform .5s cubic-bezier(.2,.9,.3,1.4);
+    transition-delay: calc(var(--i, 0) * 40ms);
+}
+.skill-tag:hover {
+    transform: translateY(-4px) scale(1.07) !important;
+    box-shadow: 0 8px 24px rgba(0,229,255,.3);
+    transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sketch-ring, .sketch-pen::after { animation: none; }
+    .fx-orb, #fxTrail { display: none; }
+}
 
 /* ============================================
    BLOG PAGE CSS (scoped under .blog- prefix)

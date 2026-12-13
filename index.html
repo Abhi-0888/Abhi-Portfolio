@@ -78,8 +78,12 @@
             </div>
             <div class="hero-image" data-animate="fade-left">
                 <div class="image-gradient"></div>
-                <div id="living-sketch">
-                    <canvas id="sketch-canvas"></canvas>
+                <div class="sketch-portrait" id="sketchPortrait">
+                    <div class="sketch-ring"></div>
+                    <canvas id="sketchCanvas"></canvas>
+                    <img id="sketchFallback" class="sketch-fallback" src="sketch/portrait-enhanced.png" alt="Abisekh portrait">
+                    <div class="br1"></div><div class="br2"></div>
+                    <div class="sketch-pen" id="sketchPen"></div>
                 </div>
                 <div class="image-decoration"></div>
             </div>
@@ -770,6 +774,7 @@
     </script>
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
     <script type="module" src="script.js"></script>
+    <script type="module" src="sketch-scroll.js"></script>
     <script>
     (function() {
         const fab   = document.getElementById('agentFab');
