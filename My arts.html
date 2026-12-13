@@ -148,15 +148,23 @@
 
     <!-- Lightbox Modal -->
     <div class="lightbox" id="lightbox">
-        <button class="lightbox-close" id="lightboxClose">✕</button>
-        <button class="lightbox-prev" id="lightboxPrev">‹</button>
-        <button class="lightbox-next" id="lightboxNext">›</button>
+        <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+        <button class="lightbox-prev" id="lightboxPrev" aria-label="Previous">‹</button>
+        <button class="lightbox-next" id="lightboxNext" aria-label="Next">›</button>
+        <div class="lightbox-counter" id="lightboxCounter"></div>
         <div class="lightbox-content">
-            <img id="lightboxImg" src="" alt="">
+            <div class="lightbox-img-wrap" id="lightboxImgWrap">
+                <img id="lightboxImg" src="" alt="">
+            </div>
             <div class="lightbox-info" id="lightboxInfo">
                 <span class="lightbox-number"></span>
                 <h2></h2>
                 <p class="lightbox-desc"></p>
+                <div class="lightbox-toolbar">
+                    <button class="lightbox-tool-btn" id="lbZoom">⊕ Zoom</button>
+                    <button class="lightbox-tool-btn" id="lbShare">⎘ Copy Link</button>
+                    <a class="lightbox-tool-btn" id="lbDownload" download>↓ Save</a>
+                </div>
             </div>
         </div>
     </div>

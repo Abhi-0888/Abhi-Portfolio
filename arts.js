@@ -336,26 +336,61 @@
 
     // ===== LIGHTBOX =====
     (function initLightbox() {
-        const lightbox = document.getElementById('lightbox');
+        const lightbox   = document.getElementById('lightbox');
+        const imgWrap    = document.getElementById('lightboxImgWrap');
         const lightboxImg = document.getElementById('lightboxImg');
         const lightboxInfo = document.getElementById('lightboxInfo');
-        const closeBtn = document.getElementById('lightboxClose');
-        const prevBtn = document.getElementById('lightboxPrev');
-        const nextBtn = document.getElementById('lightboxNext');
+        const closeBtn   = document.getElementById('lightboxClose');
+        const prevBtn    = document.getElementById('lightboxPrev');
+        const nextBtn    = document.getElementById('lightboxNext');
+        const counter    = document.getElementById('lightboxCounter');
+        const zoomBtn    = document.getElementById('lbZoom');
+        const shareBtn   = document.getElementById('lbShare');
+        const dlBtn      = document.getElementById('lbDownload');
 
         if (!lightbox) return;
 
         let currentIndex = 0;
+        let isZoomed = false;
+
+        // Build dot indicators
+        ARTWORKS.forEach((_, i) => {
+            const dot = document.createElement('button');
+            dot.className = 'lightbox-dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', 'Go to artwork ' + (i + 1));
+            dot.addEventListener('click', () => showArt(i));
+            counter.appendChild(dot);
+        });
+
+        function updateDots() {
+            counter.querySelectorAll('.lightbox-dot').forEach((d, i) => {
+                d.classList.toggle('active', i === currentIndex);
+            });
+        }
 
         function showArt(index) {
             currentIndex = ((index % ARTWORKS.length) + ARTWORKS.length) % ARTWORKS.length;
             const art = ARTWORKS[currentIndex];
 
-            lightboxImg.src = art.src;
-            lightboxImg.alt = art.title;
+            // Reset zoom on nav
+            if (isZoomed) toggleZoom();
+
+            // Fade transition
+            lightboxImg.style.opacity = '0';
+            setTimeout(() => {
+                lightboxImg.src = art.src;
+                lightboxImg.alt = art.title;
+                lightboxImg.onload = () => { lightboxImg.style.opacity = '1'; };
+            }, 150);
+
             lightboxInfo.querySelector('.lightbox-number').textContent = art.number;
             lightboxInfo.querySelector('h2').textContent = art.title;
             lightboxInfo.querySelector('.lightbox-desc').textContent = art.desc;
+
+            // Download button
+            if (dlBtn) { dlBtn.href = art.src; dlBtn.setAttribute('download', art.title + '.jpg'); }
+
+            updateDots();
         }
 
         function openLightbox(index) {
@@ -365,8 +400,38 @@
         }
 
         function closeLightbox() {
+            if (isZoomed) toggleZoom();
             lightbox.classList.remove('open');
             document.body.style.overflow = '';
+        }
+
+        function toggleZoom() {
+            isZoomed = !isZoomed;
+            imgWrap.classList.toggle('zoomed', isZoomed);
+            if (zoomBtn) zoomBtn.textContent = isZoomed ? '⊖ Unzoom' : '⊕ Zoom';
+        }
+
+        // Zoom on image click
+        imgWrap.addEventListener('click', toggleZoom);
+
+        // Zoom button
+        if (zoomBtn) zoomBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleZoom(); });
+
+        // Share / copy link
+        if (shareBtn) {
+            shareBtn.addEventListener('click', () => {
+                const url = window.location.href.split('#')[0] + '#artwork-' + (currentIndex + 1);
+                navigator.clipboard.writeText(url).then(() => {
+                    shareBtn.textContent = '✓ Copied!';
+                    shareBtn.classList.add('copied');
+                    setTimeout(() => {
+                        shareBtn.textContent = '⎘ Copy Link';
+                        shareBtn.classList.remove('copied');
+                    }, 2000);
+                }).catch(() => {
+                    shareBtn.textContent = '⎘ Copy Link';
+                });
+            });
         }
 
         document.querySelectorAll('.collage-expand').forEach(btn => {
@@ -391,11 +456,20 @@
             if (e.target === lightbox) closeLightbox();
         });
 
+        // Swipe support on mobile
+        let touchStartX = 0;
+        lightbox.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+        lightbox.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 50) showArt(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+        });
+
         document.addEventListener('keydown', (e) => {
             if (!lightbox.classList.contains('open')) return;
             if (e.key === 'Escape') closeLightbox();
             if (e.key === 'ArrowLeft') showArt(currentIndex - 1);
             if (e.key === 'ArrowRight') showArt(currentIndex + 1);
+            if (e.key === 'z' || e.key === 'Z') toggleZoom();
         });
     })();
 

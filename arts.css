@@ -577,6 +577,85 @@ body.art-page {
     font-family: 'Courier New', monospace;
 }
 
+/* ===== LIGHTBOX ZOOM ===== */
+.lightbox-img-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    border: 1px solid rgba(0, 229, 255, 0.2);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 229, 255, 0.08);
+    cursor: zoom-in;
+    background: #020617;
+}
+.lightbox-img-wrap.zoomed { cursor: zoom-out; }
+.lightbox-img-wrap img {
+    width: 100%;
+    max-height: 72vh;
+    object-fit: contain;
+    display: block;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.15s ease;
+    transform-origin: center center;
+}
+.lightbox-img-wrap.zoomed img { transform: scale(1.85); }
+
+/* ===== LIGHTBOX TOOLBAR ===== */
+.lightbox-toolbar {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+.lightbox-tool-btn {
+    display: flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.5rem;
+    background: rgba(0, 229, 255, 0.06);
+    border: 1px solid rgba(0, 229, 255, 0.2);
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+.lightbox-tool-btn:hover {
+    background: rgba(0, 229, 255, 0.14);
+    border-color: rgba(0, 229, 255, 0.5);
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.15);
+}
+.lightbox-tool-btn.copied {
+    background: rgba(57, 255, 20, 0.1);
+    border-color: rgba(57, 255, 20, 0.4);
+    color: #39ff14;
+}
+
+/* ===== LIGHTBOX COUNTER ===== */
+.lightbox-counter {
+    position: absolute;
+    bottom: 1.2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.5rem;
+    z-index: 10002;
+}
+.lightbox-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(0,229,255,0.3);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.lightbox-dot.active {
+    background: var(--primary);
+    box-shadow: 0 0 8px rgba(0,229,255,0.5);
+    width: 20px; border-radius: 4px;
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 1024px) {
     .collage-grid {

@@ -9,70 +9,178 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* ===== BLOG MODAL ===== */
+        /* ===== BLOG PAGE EXTRAS ===== */
+        * { cursor: none !important; }
+        .cursor-dot {
+            position: fixed; width: 10px; height: 10px; pointer-events: none;
+            z-index: 99999; transform: translate(-50%, -50%);
+            color: var(--primary); font-size: 14px; font-weight: 700;
+            text-shadow: 0 0 8px var(--primary);
+        }
+        .cursor-ring {
+            position: fixed; width: 36px; height: 36px;
+            border: 1.5px solid rgba(0,229,255,0.5); border-radius: 50%;
+            pointer-events: none; z-index: 99998; transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, border-color 0.2s;
+        }
+        .cursor-ring.hover { width: 52px; height: 52px; border-color: var(--accent); }
+
+        /* ===== BLOG FILTER BAR ===== */
+        .blog-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: center;
+            padding: 1.5rem 2rem 0.5rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .blog-filter-btn {
+            padding: 0.38rem 1.1rem;
+            border-radius: 2rem;
+            border: 1px solid rgba(99,102,241,0.25);
+            background: transparent;
+            color: #94a3b8;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .blog-filter-btn:hover, .blog-filter-btn.active {
+            background: rgba(99,102,241,0.15);
+            border-color: #6366f1;
+            color: #818cf8;
+        }
+        .blog-filter-btn[data-filter="all"].active { background: rgba(0,229,255,0.1); border-color: var(--primary); color: var(--primary); }
+        .blog-filter-btn[data-filter="cyber"].active { background: rgba(239,68,68,0.1); border-color: #ef4444; color: #f87171; }
+        .blog-filter-btn[data-filter="ai"].active { background: rgba(6,182,212,0.1); border-color: #06b6d4; color: #22d3ee; }
+        .blog-filter-btn[data-filter="creative"].active { background: rgba(168,85,247,0.1); border-color: #a855f7; color: #c084fc; }
+
+        /* ===== SEARCH BOX ===== */
+        .blog-search-wrap {
+            display: flex;
+            justify-content: center;
+            padding: 1rem 2rem 1.5rem;
+        }
+        .blog-search {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(13,17,23,0.8);
+            border: 1px solid rgba(99,102,241,0.2);
+            border-radius: 2rem;
+            padding: 0.6rem 1.4rem;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .blog-search::placeholder { color: #475569; }
+        .blog-search:focus { border-color: rgba(99,102,241,0.5); box-shadow: 0 0 0 3px rgba(99,102,241,0.08); }
+
+        /* ===== BLOG CARD HIDDEN STATE ===== */
+        .blog-card.hidden { display: none; }
+        .blog-no-results {
+            text-align: center; color: #475569; padding: 4rem 2rem;
+            font-size: 1rem; display: none;
+        }
+        .blog-no-results.visible { display: block; }
+
+        /* ===== MODAL ===== */
         #blogModal {
             display: none;
             position: fixed;
             inset: 0;
             z-index: 9000;
-            background: rgba(2,6,23,0.82);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            background: rgba(2,6,23,0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             overflow-y: auto;
             padding: 2rem 1rem;
-            animation: modalFadeIn 0.25s ease;
+            animation: modalFadeIn 0.22s ease;
         }
         #blogModal.open { display: flex; align-items: flex-start; justify-content: center; }
-        @keyframes modalFadeIn { from { opacity:0; } to { opacity:1; } }
+        @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
         .modal-panel {
-            background: #0d1117;
-            border: 1px solid rgba(99,102,241,0.25);
-            border-radius: 16px;
+            background: linear-gradient(145deg, #0d1117 0%, #0a0f1a 100%);
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: 18px;
             width: 100%;
-            max-width: 780px;
-            padding: 2.5rem 2.5rem 3rem;
+            max-width: 800px;
+            padding: 2.8rem 2.8rem 3.5rem;
             position: relative;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.1);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(99,102,241,0.08), 0 0 60px rgba(99,102,241,0.05);
             animation: modalSlideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
         }
-        @keyframes modalSlideUp { from { opacity:0; transform:translateY(40px) scale(0.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+        @keyframes modalSlideUp { from { opacity:0; transform:translateY(50px) scale(0.96); } to { opacity:1; transform:translateY(0) scale(1); } }
         .modal-close {
-            position: absolute;
-            top: 1.2rem; right: 1.2rem;
-            width: 36px; height: 36px;
-            border-radius: 50%;
+            position: absolute; top: 1.2rem; right: 1.2rem;
+            width: 38px; height: 38px; border-radius: 50%;
             border: 1px solid rgba(99,102,241,0.3);
-            background: rgba(99,102,241,0.1);
-            color: #94a3b8;
-            font-size: 1.1rem;
-            cursor: pointer;
+            background: rgba(99,102,241,0.08);
+            color: #94a3b8; font-size: 1.1rem; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
             transition: all 0.2s;
         }
         .modal-close:hover { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.4); color: #f87171; transform: rotate(90deg); }
         .modal-category {
-            display: inline-block;
-            padding: 0.28rem 0.9rem;
-            border-radius: 2rem;
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            margin-bottom: 1.1rem;
+            display: inline-block; padding: 0.28rem 0.9rem;
+            border-radius: 2rem; font-size: 0.73rem; font-weight: 700;
+            letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 1.1rem;
         }
         .modal-category.quantum  { background:rgba(99,102,241,0.15); border:1px solid rgba(99,102,241,0.35); color:#818cf8; }
         .modal-category.cyber    { background:rgba(239,68,68,0.12);  border:1px solid rgba(239,68,68,0.3);  color:#f87171; }
         .modal-category.ai       { background:rgba(6,182,212,0.12);  border:1px solid rgba(6,182,212,0.3);  color:#22d3ee; }
         .modal-category.creative { background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.3); color:#c084fc; }
         .modal-title { font-family:'Space Grotesk',sans-serif; font-size:clamp(1.3rem,3.5vw,2rem); font-weight:700; color:#f8fafc; line-height:1.3; margin-bottom:0.8rem; }
-        .modal-meta { display:flex; gap:1.2rem; font-size:0.8rem; color:#475569; margin-bottom:2rem; padding-bottom:1.2rem; border-bottom:1px solid rgba(99,102,241,0.1); flex-wrap:wrap; }
-        .modal-body h3 { font-family:'Space Grotesk',sans-serif; font-size:1.08rem; font-weight:700; color:#00e5ff; margin:1.8rem 0 0.6rem; padding-left:0.8rem; border-left:3px solid #6366f1; }
-        .modal-body p { color:#94a3b8; line-height:1.85; margin-bottom:1rem; }
+        .modal-meta { display:flex; gap:1.2rem; font-size:0.8rem; color:#475569; margin-bottom:2rem; padding-bottom:1.2rem; border-bottom:1px solid rgba(99,102,241,0.12); flex-wrap:wrap; }
+        .modal-body h3 { font-family:'Space Grotesk',sans-serif; font-size:1.08rem; font-weight:700; color:#00e5ff; margin:1.8rem 0 0.6rem; padding-left:0.9rem; border-left:3px solid #6366f1; }
+        .modal-body p { color:#94a3b8; line-height:1.9; margin-bottom:1rem; font-size:0.96rem; }
         .modal-body strong { color:#e2e8f0; }
+        .modal-reading-progress {
+            position: sticky; top: 0; left: 0; height: 3px;
+            background: linear-gradient(90deg, #6366f1, #00e5ff);
+            transform-origin: left; transform: scaleX(0);
+            transition: transform 0.1s;
+            margin: -2.8rem -2.8rem 2rem;
+            border-radius: 18px 18px 0 0;
+        }
+
+        /* ===== BACK TO TOP ===== */
+        .back-to-top {
+            position: fixed; bottom: 2rem; right: 2rem; width: 44px; height: 44px;
+            border-radius: 50%; background: rgba(99,102,241,0.15);
+            border: 1px solid rgba(99,102,241,0.35); color: #818cf8;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 200;
+        }
+        .back-to-top.visible { opacity: 1; visibility: visible; }
+        .back-to-top:hover { background: rgba(99,102,241,0.3); transform: translateY(-3px); }
+
+        /* ===== BLOG STATS BAR ===== */
+        .blog-stats-bar {
+            display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+            padding: 1rem 2rem 2rem;
+            border-bottom: 1px solid rgba(99,102,241,0.08);
+            margin-bottom: 0.5rem;
+        }
+        .blog-stat { text-align: center; }
+        .blog-stat-value { font-family:'Space Grotesk',sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+        .blog-stat-label { font-size: 0.72rem; color: #475569; text-transform: uppercase; letter-spacing: 0.06em; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .modal-panel { padding: 2rem 1.4rem 2.5rem; }
+            .blog-filter-bar { padding: 1rem 1rem 0.5rem; }
+        }
     </style>
 </head>
 <body>
     <div class="scan-line-overlay"></div>
+    <div class="cursor-dot" id="cursorDot">∞</div>
+    <div class="cursor-ring" id="cursorRing"></div>
 
     <nav id="navbar">
         <div class="nav-container">
@@ -96,14 +204,44 @@
     <!-- Blog Header -->
     <div class="blog-page-header">
         <h1>Cyber<span style="color:var(--accent)">_</span>Log</h1>
-        <p>// thoughts on quantum computing, cybersecurity, AI & creative tech</p>
+        <p>// thoughts on quantum computing, cybersecurity, AI &amp; creative tech</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="blog-stats-bar">
+        <div class="blog-stat">
+            <div class="blog-stat-value">8</div>
+            <div class="blog-stat-label">Articles</div>
+        </div>
+        <div class="blog-stat">
+            <div class="blog-stat-value">57</div>
+            <div class="blog-stat-label">Min Total Read</div>
+        </div>
+        <div class="blog-stat">
+            <div class="blog-stat-value">4</div>
+            <div class="blog-stat-label">Topics</div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="blog-search-wrap">
+        <input class="blog-search" id="blogSearch" type="text" placeholder="🔍  Search articles…" autocomplete="off">
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="blog-filter-bar">
+        <button class="blog-filter-btn active" data-filter="all">All</button>
+        <button class="blog-filter-btn" data-filter="quantum">⚛ Quantum</button>
+        <button class="blog-filter-btn" data-filter="cyber">🔒 Cybersecurity</button>
+        <button class="blog-filter-btn" data-filter="ai">🤖 AI</button>
+        <button class="blog-filter-btn" data-filter="creative">✦ Creative</button>
     </div>
 
     <!-- Blog Cards -->
-    <div class="blog-container">
+    <div class="blog-container" id="blogContainer">
 
-        <!-- BLOG 1: Quantum Entanglement -->
-        <div class="blog-card" id="blog-1">
+        <!-- BLOG 1 -->
+        <div class="blog-card" data-category="quantum" id="blog-1">
             <div class="blog-card-header">
                 <div class="blog-meta">
                     <span class="blog-category quantum">Quantum</span>
@@ -114,7 +252,7 @@
                 <p class="blog-excerpt">Einstein called it "spooky action at a distance." Today, quantum entanglement is the backbone of quantum key distribution — building cryptographic systems that are mathematically impossible to intercept without detection.</p>
                 <button class="blog-expand-btn" onclick="openBlogModal(1)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
-            <div class="blog-full-content" id="blog-1-content">
+            <div class="blog-full-content" id="blog-1-content" style="display:none">
                 <h3>What Is Quantum Entanglement?</h3>
                 <p>When two particles become entangled, measuring the state of one instantaneously determines the state of the other — regardless of the distance between them. This isn't a signal traveling faster than light; it's a correlation baked into the fabric of the quantum state itself.</p>
                 <h3>Quantum Key Distribution (QKD)</h3>
@@ -128,8 +266,8 @@
             </div>
         </div>
 
-        <!-- BLOG 2: Zero-Trust Architecture -->
-        <div class="blog-card" id="blog-2">
+        <!-- BLOG 2 -->
+        <div class="blog-card" data-category="cyber" id="blog-2">
             <div class="blog-card-header">
                 <div class="blog-meta">
                     <span class="blog-category cyber">Cybersecurity</span>
@@ -140,7 +278,7 @@
                 <p class="blog-excerpt">The perimeter-based security model is dead. In a world of cloud infrastructure, remote work, and supply-chain attacks, Zero-Trust is not optional — it's the minimum viable posture for any organization that takes security seriously.</p>
                 <button class="blog-expand-btn" onclick="openBlogModal(2)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
-            <div class="blog-full-content" id="blog-2-content">
+            <div class="blog-full-content" id="blog-2-content" style="display:none">
                 <h3>The Death of the Perimeter</h3>
                 <p>Traditional security models assumed that everything inside the corporate network was trusted. But with SaaS applications, BYOD devices, and lateral movement attacks (like what happened in the SolarWinds breach), the "castle-and-moat" model collapses the moment the perimeter is breached.</p>
                 <h3>Core Principles of Zero-Trust</h3>
@@ -154,8 +292,8 @@
             </div>
         </div>
 
-        <!-- BLOG 3: Quantum Computing Threat to RSA -->
-        <div class="blog-card" id="blog-3">
+        <!-- BLOG 3 -->
+        <div class="blog-card" data-category="quantum" id="blog-3">
             <div class="blog-card-header">
                 <div class="blog-meta">
                     <span class="blog-category quantum">Quantum</span>
@@ -166,7 +304,7 @@
                 <p class="blog-excerpt">Nation-state adversaries are already harvesting encrypted traffic today, storing it for decryption once cryptographically-relevant quantum computers exist. The countdown to "Q-Day" has started. Here's the technical reality and the migration path.</p>
                 <button class="blog-expand-btn" onclick="openBlogModal(3)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
-            <div class="blog-full-content" id="blog-3-content">
+            <div class="blog-full-content" id="blog-3-content" style="display:none">
                 <h3>Shor's Algorithm: The Existential Threat</h3>
                 <p>Peter Shor's 1994 algorithm demonstrated that a sufficiently powerful quantum computer can factor large integers in polynomial time — breaking RSA. The same applies to elliptic curve cryptography via the quantum discrete logarithm. Any asymmetric cryptosystem based on these problems is vulnerable.</p>
                 <h3>The Timeline Reality</h3>
@@ -180,8 +318,8 @@
             </div>
         </div>
 
-        <!-- BLOG 4: Autonomous AI Security Agents -->
-        <div class="blog-card" id="blog-4">
+        <!-- BLOG 4 -->
+        <div class="blog-card" data-category="ai" id="blog-4">
             <div class="blog-card-header">
                 <div class="blog-meta">
                     <span class="blog-category ai">AI + Security</span>
@@ -192,7 +330,7 @@
                 <p class="blog-excerpt">What if your security system could detect an intrusion, isolate the affected segment, analyze the malware, patch the vulnerability, and file an incident report — all without human intervention? Autonomous AI agents are making this a reality.</p>
                 <button class="blog-expand-btn" onclick="openBlogModal(4)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
-            <div class="blog-full-content" id="blog-4-content">
+            <div class="blog-full-content" id="blog-4-content" style="display:none">
                 <h3>The Case for Autonomy in Security</h3>
                 <p>The average time to detect a breach is 207 days. The average time to contain it is 73 more days. Human-speed response is inadequate against machine-speed attacks. Ransomware can encrypt 100,000 files per minute. By the time an analyst sees an alert, the damage is done.</p>
                 <h3>Multi-Agent Orchestration Architecture</h3>
@@ -206,8 +344,8 @@
             </div>
         </div>
 
-        <!-- BLOG 5: Quantum Particles in Computing -->
-        <div class="blog-card" id="blog-5">
+        <!-- BLOG 5 -->
+        <div class="blog-card" data-category="quantum" id="blog-5">
             <div class="blog-card-header">
                 <div class="blog-meta">
                     <span class="blog-category quantum">Quantum Physics</span>
@@ -218,7 +356,7 @@
                 <p class="blog-excerpt">To understand quantum computing, you need to understand quantum particles. Electrons, photons, and anyons aren't just physics curiosities — they're the computational substrate of the next technological era. Let's go deep on the physics.</p>
                 <button class="blog-expand-btn" onclick="openBlogModal(5)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
-            <div class="blog-full-content" id="blog-5-content">
+            <div class="blog-full-content" id="blog-5-content" style="display:none">
                 <h3>Superposition: Being Two Things at Once</h3>
                 <p>A classical bit is 0 or 1. A qubit can exist in a superposition: α|0⟩ + β|1⟩ where α and β are complex probability amplitudes. The qubit is literally both 0 and 1 simultaneously until measured. With n qubits, you can represent 2ⁿ states simultaneously — an exponential information density that classical systems cannot match.</p>
                 <h3>Decoherence: The Great Enemy</h3>
@@ -232,8 +370,8 @@
             </div>
         </div>
 
-        <!-- BLOG 6: Side-Channel Attacks -->
-        <div class="blog-card" id="blog-6">
+        <!-- BLOG 6 -->
+        <div class="blog-card" data-category="cyber" id="blog-6">
             <div class="blog-card-header">
                 <div class="blog-meta">
                     <span class="blog-category cyber">Cybersecurity</span>
@@ -244,7 +382,7 @@
                 <p class="blog-excerpt">Your AES-256 implementation is mathematically perfect. Your RSA key is 4096 bits. But an attacker can extract your private key by measuring power consumption fluctuations, timing variations, or electromagnetic emissions. Side-channel attacks bypass the math entirely.</p>
                 <button class="blog-expand-btn" onclick="openBlogModal(6)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
-            <div class="blog-full-content" id="blog-6-content">
+            <div class="blog-full-content" id="blog-6-content" style="display:none">
                 <h3>What Is a Side-Channel Attack?</h3>
                 <p>A side-channel attack extracts secret information from the physical implementation of a cryptographic system rather than breaking the algorithm mathematically. The algorithm might be perfectly secure — the attack exploits information leaked by the hardware executing it: power draw, timing, electromagnetic radiation, even sound.</p>
                 <h3>Timing Attacks</h3>
@@ -258,8 +396,8 @@
             </div>
         </div>
 
-        <!-- BLOG 7: The Rise of AI -->
-        <div class="blog-card" id="blog-7">
+        <!-- BLOG 7 -->
+        <div class="blog-card" data-category="ai" id="blog-7">
             <div class="blog-card-header">
                 <div class="blog-meta">
                     <span class="blog-category ai">AI</span>
@@ -270,7 +408,7 @@
                 <p class="blog-excerpt">Artificial Intelligence has moved from sci-fi to daily reality. From voice assistants to healthcare diagnostics, AI is reshaping how we live, work, and connect — raising profound questions about ethics, privacy, and what it means to be human in an automated world.</p>
                 <button class="blog-expand-btn" onclick="openBlogModal(7)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
-            <div class="blog-full-content" id="blog-7-content">
+            <div class="blog-full-content" id="blog-7-content" style="display:none">
                 <h3>AI in Daily Life</h3>
                 <p>Voice assistants like Siri and Google Assistant manage schedules, answer questions, and control smart home devices. Netflix and Spotify use recommendation algorithms that model your preferences with remarkable accuracy. Google Maps applies real-time traffic ML to route millions of drivers simultaneously. Amazon Go stores use computer vision to enable checkout-free shopping. AI has become the invisible infrastructure of modern convenience.</p>
                 <h3>Transforming Healthcare</h3>
@@ -282,8 +420,8 @@
             </div>
         </div>
 
-        <!-- BLOG 8: Creative Inspiration -->
-        <div class="blog-card" id="blog-8">
+        <!-- BLOG 8 -->
+        <div class="blog-card" data-category="creative" id="blog-8">
             <div class="blog-card-header">
                 <div class="blog-meta">
                     <span class="blog-category creative">Creative</span>
@@ -294,7 +432,7 @@
                 <p class="blog-excerpt">The most interesting creative work happens at the boundary where disciplines collide. As a developer who also creates 3D art, I've found that technical thinking enhances creative vision — and vice versa. Constraints are not the enemy of creativity; they're the engine.</p>
                 <button class="blog-expand-btn" onclick="openBlogModal(8)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
-            <div class="blog-full-content" id="blog-8-content">
+            <div class="blog-full-content" id="blog-8-content" style="display:none">
                 <h3>The Constraint Paradox</h3>
                 <p>Infinite possibility is creatively paralyzing. The Blender viewport with its 3D infinity is less inspiring than the challenge of "make something meaningful within 500 polygons." Constraints force creative decisions. The best 3D art I've made emerged from technical limitations — making the limitation a visible feature of the aesthetic.</p>
                 <h3>Cross-Domain Pollination</h3>
@@ -306,11 +444,14 @@
             </div>
         </div>
 
+        <!-- No results message -->
+        <p class="blog-no-results" id="blogNoResults">No articles match your search. Try a different keyword or filter.</p>
     </div>
 
     <!-- Blog Modal -->
-    <div id="blogModal" role="dialog" aria-modal="true">
+    <div id="blogModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-panel" id="modalPanel">
+            <div class="modal-reading-progress" id="readingProgress"></div>
             <button class="modal-close" id="modalClose" aria-label="Close">&#x2715;</button>
             <div id="modalContent"></div>
         </div>
@@ -322,7 +463,7 @@
             <div class="footer-content">
                 <div class="footer-brand">
                     <img src="My Logo.png" alt="Logo" class="footer-logo" style="height:52px;filter:invert(1) drop-shadow(0 0 5px rgba(0,229,255,0.4));">
-                    <p>Cybersecurity specialist &amp; quantum computing researcher.</p>
+                    <p>Cybersecurity specialist &amp; quantum computing researcher — building the secure systems of tomorrow.</p>
                 </div>
                 <div class="footer-links-grid">
                     <div>
@@ -331,6 +472,7 @@
                         <a href="index.html#projects">Projects</a>
                         <a href="index.html#papers">Papers</a>
                         <a href="My arts.html">Arts</a>
+                        <a href="blogs.html">Blog</a>
                     </div>
                     <div>
                         <h4>Connect</h4>
@@ -360,85 +502,6 @@
     <button class="back-to-top" id="backToTop" aria-label="Back to top">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
     </button>
-
-    <script>
-    const BLOG_DATA = {
-        1: {
-            category: 'Quantum', cls: 'quantum', date: '2024-11-15', read: '8 min read',
-            title: 'Quantum Entanglement: The Spooky Action Powering Tomorrow\'s Cryptography',
-            body: document.getElementById('blog-1-content').innerHTML
-        },
-        2: {
-            category: 'Cybersecurity', cls: 'cyber', date: '2024-10-22', read: '6 min read',
-            title: 'Zero-Trust Architecture: Why "Never Trust, Always Verify" Is the Only Sane Security Model',
-            body: document.getElementById('blog-2-content').innerHTML
-        },
-        3: {
-            category: 'Quantum', cls: 'quantum', date: '2024-09-08', read: '10 min read',
-            title: 'Harvest Now, Decrypt Later: How Quantum Computers Will Break RSA and What We Do About It',
-            body: document.getElementById('blog-3-content').innerHTML
-        },
-        4: {
-            category: 'AI + Security', cls: 'ai', date: '2024-08-30', read: '7 min read',
-            title: 'Autonomous AI Security Agents: Building Self-Healing Defense Systems',
-            body: document.getElementById('blog-4-content').innerHTML
-        },
-        5: {
-            category: 'Quantum Physics', cls: 'quantum', date: '2024-07-14', read: '9 min read',
-            title: 'Quantum Particles: From Superposition to Qubits — The Physics Behind the Computing Revolution',
-            body: document.getElementById('blog-5-content').innerHTML
-        },
-        6: {
-            category: 'Cybersecurity', cls: 'cyber', date: '2024-06-03', read: '7 min read',
-            title: 'Side-Channel Attacks: When the Algorithm Is Secure but the Hardware Betrays You',
-            body: document.getElementById('blog-6-content').innerHTML
-        },
-        7: {
-            category: 'AI', cls: 'ai', date: '2024-03-20', read: '6 min read',
-            title: 'The Rise of AI: How It\'s Changing Our Everyday Lives',
-            body: document.getElementById('blog-7-content').innerHTML
-        },
-        8: {
-            category: 'Creative', cls: 'creative', date: '2024-01-10', read: '4 min read',
-            title: 'Finding Creative Inspiration at the Intersection of Art and Technology',
-            body: document.getElementById('blog-8-content').innerHTML
-        }
-    };
-
-    const modal    = document.getElementById('blogModal');
-    const panel    = document.getElementById('modalPanel');
-    const content  = document.getElementById('modalContent');
-    const closeBtn = document.getElementById('modalClose');
-
-    function openBlogModal(id) {
-        const p = BLOG_DATA[id];
-        if (!p) return;
-        content.innerHTML = `
-            <span class="modal-category ${p.cls}">${p.category}</span>
-            <h2 class="modal-title">${p.title}</h2>
-            <div class="modal-meta">
-                <span>&#128197; ${p.date}</span>
-                <span>&#9201; ${p.read}</span>
-            </div>
-            <div class="modal-body">${p.body}</div>`;
-        modal.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        panel.scrollTop = 0;
-    }
-
-    function closeBlogModal() {
-        modal.classList.remove('open');
-        document.body.style.overflow = '';
-    }
-
-    closeBtn.addEventListener('click', closeBlogModal);
-    modal.addEventListener('click', function(e) {
-        if (e.target === modal) closeBlogModal();
-    });
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeBlogModal();
-    });
-    </script>
 
     <!-- Agent FAB -->
     <button class="agent-fab" id="agentFab" aria-label="Open Agent">
@@ -472,13 +535,55 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
     <script>
     (function() {
-        var fab  = document.getElementById('agentFab');
-        var pan  = document.getElementById('agentPanel');
-        var cls  = document.getElementById('agentPanelClose');
-        if (!fab || !pan) return;
+        // ===== CURSOR =====
+        var dot = document.getElementById('cursorDot');
+        var ring = document.getElementById('cursorRing');
+        var mx = window.innerWidth/2, my = window.innerHeight/2;
+        var rx = mx, ry = my;
+        document.addEventListener('mousemove', function(e) {
+            mx = e.clientX; my = e.clientY;
+            dot.style.left = mx+'px'; dot.style.top = my+'px';
+        });
+        (function animRing() {
+            rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+            ring.style.left = rx+'px'; ring.style.top = ry+'px';
+            requestAnimationFrame(animRing);
+        })();
+        var hov = 'a,button,.blog-expand-btn,.blog-filter-btn,.blog-search';
+        document.addEventListener('mouseover', function(e) {
+            if (e.target.closest(hov)) { dot.classList.add('hover'); ring.classList.add('hover'); }
+        });
+        document.addEventListener('mouseout', function(e) {
+            if (e.target.closest(hov)) { dot.classList.remove('hover'); ring.classList.remove('hover'); }
+        });
+
+        // ===== NAVBAR =====
+        var navbar = document.getElementById('navbar');
+        var mBtn = document.getElementById('mobileMenuBtn');
+        var navLinks = document.getElementById('navLinks');
+        window.addEventListener('scroll', function() {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        }, { passive: true });
+        if (mBtn) {
+            mBtn.addEventListener('click', function() {
+                mBtn.classList.toggle('active');
+                navLinks.classList.toggle('open');
+            });
+        }
+
+        // ===== BACK TO TOP =====
+        var btt = document.getElementById('backToTop');
+        window.addEventListener('scroll', function() {
+            btt.classList.toggle('visible', window.scrollY > 400);
+        }, { passive: true });
+        btt.addEventListener('click', function() { window.scrollTo({ top:0, behavior:'smooth' }); });
+
+        // ===== AGENT FAB =====
+        var fab = document.getElementById('agentFab');
+        var pan = document.getElementById('agentPanel');
+        var cls = document.getElementById('agentPanelClose');
         fab.addEventListener('click', function() {
             var open = pan.classList.toggle('open');
             fab.classList.toggle('active', open);
@@ -494,7 +599,134 @@
                 fab.classList.remove('active');
             }
         });
+
+        // ===== SCAN LINE =====
+        // (handled by CSS, no JS needed)
+
+        // ===== CARD REVEAL =====
+        var cards = document.querySelectorAll('.blog-card');
+        var cardObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(e) {
+                if (e.isIntersecting) {
+                    e.target.style.opacity = '1';
+                    e.target.style.transform = 'translateY(0)';
+                    cardObserver.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        cards.forEach(function(c) {
+            c.style.opacity = '0';
+            c.style.transform = 'translateY(30px)';
+            c.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            cardObserver.observe(c);
+        });
     })();
+
+    // ===== BLOG DATA (reads from hidden divs) =====
+    var BLOG_DATA = {
+        1: { category:'Quantum',      cls:'quantum',  date:'2024-11-15', read:'8 min read',
+             title:"Quantum Entanglement: The Spooky Action Powering Tomorrow's Cryptography",
+             body: document.getElementById('blog-1-content').innerHTML },
+        2: { category:'Cybersecurity',cls:'cyber',    date:'2024-10-22', read:'6 min read',
+             title:'Zero-Trust Architecture: Why "Never Trust, Always Verify" Is the Only Sane Security Model',
+             body: document.getElementById('blog-2-content').innerHTML },
+        3: { category:'Quantum',      cls:'quantum',  date:'2024-09-08', read:'10 min read',
+             title:'Harvest Now, Decrypt Later: How Quantum Computers Will Break RSA and What We Do About It',
+             body: document.getElementById('blog-3-content').innerHTML },
+        4: { category:'AI + Security',cls:'ai',       date:'2024-08-30', read:'7 min read',
+             title:'Autonomous AI Security Agents: Building Self-Healing Defense Systems',
+             body: document.getElementById('blog-4-content').innerHTML },
+        5: { category:'Quantum Physics',cls:'quantum',date:'2024-07-14', read:'9 min read',
+             title:'Quantum Particles: From Superposition to Qubits — The Physics Behind the Computing Revolution',
+             body: document.getElementById('blog-5-content').innerHTML },
+        6: { category:'Cybersecurity',cls:'cyber',    date:'2024-06-03', read:'7 min read',
+             title:'Side-Channel Attacks: When the Algorithm Is Secure but the Hardware Betrays You',
+             body: document.getElementById('blog-6-content').innerHTML },
+        7: { category:'AI',           cls:'ai',       date:'2024-03-20', read:'6 min read',
+             title:"The Rise of AI: How It's Changing Our Everyday Lives",
+             body: document.getElementById('blog-7-content').innerHTML },
+        8: { category:'Creative',     cls:'creative', date:'2024-01-10', read:'4 min read',
+             title:'Finding Creative Inspiration at the Intersection of Art and Technology',
+             body: document.getElementById('blog-8-content').innerHTML }
+    };
+
+    var modal     = document.getElementById('blogModal');
+    var panel     = document.getElementById('modalPanel');
+    var mcontent  = document.getElementById('modalContent');
+    var closeBtn  = document.getElementById('modalClose');
+    var progress  = document.getElementById('readingProgress');
+
+    function openBlogModal(id) {
+        var p = BLOG_DATA[id];
+        if (!p) return;
+        mcontent.innerHTML =
+            '<span class="modal-category ' + p.cls + '">' + p.category + '</span>' +
+            '<h2 class="modal-title" id="modalTitle">' + p.title + '</h2>' +
+            '<div class="modal-meta">' +
+            '  <span>&#128197; ' + p.date + '</span>' +
+            '  <span>&#9201; ' + p.read + '</span>' +
+            '</div>' +
+            '<div class="modal-body">' + p.body + '</div>';
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        panel.scrollTop = 0;
+        progress.style.transform = 'scaleX(0)';
+    }
+
+    function closeBlogModal() {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    // Reading progress bar inside modal
+    panel.addEventListener('scroll', function() {
+        var scrolled = panel.scrollTop / (panel.scrollHeight - panel.clientHeight);
+        progress.style.transform = 'scaleX(' + Math.min(1, scrolled) + ')';
+    });
+
+    closeBtn.addEventListener('click', closeBlogModal);
+    modal.addEventListener('click', function(e) { if (e.target === modal) closeBlogModal(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeBlogModal(); });
+
+    // ===== FILTER + SEARCH =====
+    var filterBtns = document.querySelectorAll('.blog-filter-btn');
+    var searchInput = document.getElementById('blogSearch');
+    var noResults = document.getElementById('blogNoResults');
+    var allCards = document.querySelectorAll('.blog-card[data-category]');
+    var activeFilter = 'all';
+
+    function applyFilter() {
+        var query = searchInput.value.trim().toLowerCase();
+        var visible = 0;
+        allCards.forEach(function(card) {
+            var cat = card.dataset.category;
+            var text = card.textContent.toLowerCase();
+            var catMatch = (activeFilter === 'all') || (cat === activeFilter);
+            var textMatch = !query || text.indexOf(query) !== -1;
+            if (catMatch && textMatch) {
+                card.classList.remove('hidden');
+                visible++;
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+        noResults.classList.toggle('visible', visible === 0);
+    }
+
+    filterBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            filterBtns.forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            activeFilter = btn.dataset.filter;
+            applyFilter();
+        });
+    });
+
+    var searchTimer;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(applyFilter, 180);
+    });
     </script>
 </body>
 </html>

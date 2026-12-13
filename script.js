@@ -396,101 +396,282 @@ document.querySelectorAll('.paper-card').forEach(card => {
     });
 })();
 
-// ===== 3D AVATAR =====
+// ===== LIVING SKETCH PORTRAIT =====
+(function initLivingSketch() {
+    'use strict';
 
-(function initAvatar() {
-    const canvas = document.getElementById('avatar-canvas');
-    if (!canvas) return;
+    const wrapper = document.getElementById('living-sketch');
+    const canvas  = document.getElementById('sketch-canvas');
+    if (!wrapper || !canvas) return;
 
-    const scene = new THREE.Scene();
-    
-    const camera = new THREE.PerspectiveCamera(
-        20, 
-        canvas.clientWidth / canvas.clientHeight, 
-        0.1, 
-        1000
-    );
-    camera.position.z = 60;
-    camera.position.y = 1.5;
+    const ctx = canvas.getContext('2d');
+    const IMG_SRC = 'models/port.png';
 
-    const renderer = new THREE.WebGLRenderer({ 
-        canvas: canvas, 
-        alpha: true, 
-        antialias: true 
-    });
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
-    renderer.setPixelRatio(window.devicePixelRatio);
+    // ── State ──────────────────────────────────────────────────────────────────
+    let img         = null;
+    let imgData     = null;      // raw pixel data of the source image
+    let edgeData    = null;      // computed edge map (0–255 per pixel)
+    let revealProg  = 0;         // 0–1 overall reveal progress
+    let isComplete  = false;
+    let sweepDone   = false;
 
-    // Orbit Controls
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
-    controls.enablePan = true;
-    controls.minDistance = 0;
-    controls.maxDistance = 10;
-    controls.target.set(0, 0.75, 0);
+    // Tilt state
+    let tiltX = 0, tiltY = 0;   // current applied tilt (degrees)
+    let targetTX = 0, targetTY = 0;
+    let rafTilt = null;
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-    scene.add(ambientLight);
-
-    const directionalLight1 = new THREE.DirectionalLight(0x00e5ff, 1);
-    directionalLight1.position.set(5, 5, 5);
-    scene.add(directionalLight1);
-
-    const directionalLight2 = new THREE.DirectionalLight(0x9d4edd, 0.8);
-    directionalLight2.position.set(-5, 5, -5);
-    scene.add(directionalLight2);
-
-    // Load model with Draco support
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('https://unpkg.com/three@0.160.0/examples/jsm/libs/draco/');
-    const loader = new GLTFLoader();
-    loader.setDRACOLoader(dracoLoader);
-    let model;
-    loader.load(
-        'models/Abhi.glb',
-        (gltf) => {
-            model = gltf.scene;
-            // Debug log to see model dimensions and center
-            const box = new THREE.Box3().setFromObject(model);
-            const size = box.getSize(new THREE.Vector3());
-            const center = box.getCenter(new THREE.Vector3());
-            console.log('Model size:', size);
-            console.log('Model center:', center);
-            
-            // Scale to fit vertically with plenty of padding
-            const scale = 0.65/ size.y;
-            model.scale.setScalar(scale);
-            
-            // Center and adjust position to show full body
-            model.position.sub(center.multiplyScalar(scale));
-            model.position.x +=0.0; // Lift slightly up
-            scene.add(model);
-        },
-        undefined,
-        (error) => {
-            console.error('An error happened loading the model:', error);
-        }
-    );
-
-    // Animation loop
-    function animate() {
-        requestAnimationFrame(animate);
-        controls.update();
-        if (model) {
-            model.rotation.y += 0.005;
-        }
-        renderer.render(scene, camera);
+    // ── Canvas sizing ──────────────────────────────────────────────────────────
+    function resize() {
+        const size  = wrapper.getBoundingClientRect();
+        const dpr   = window.devicePixelRatio || 1;
+        canvas.width  = size.width  * dpr;
+        canvas.height = size.height * dpr;
+        ctx.scale(dpr, dpr);
+        if (isComplete) drawFinal(1);
+        else drawReveal(revealProg);
     }
-    animate();
 
-    // Handle resize
-    window.addEventListener('resize', () => {
-        const width = canvas.clientWidth;
-        const height = canvas.clientHeight;
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-        renderer.setSize(width, height);
-    });
+    // ── Image loading + edge detection ────────────────────────────────────────
+    function loadImage() {
+        img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            buildEdgeMap();
+            observeScroll();
+            bindMouse();
+        };
+        img.onerror = () => {
+            // Fallback: just show a placeholder text if image fails
+            ctx.fillStyle = 'rgba(0,229,255,0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        };
+        img.src = IMG_SRC;
+    }
+
+    // Sobel edge detection on a small offscreen canvas for the reveal mask
+    function buildEdgeMap() {
+        const size = 256; // work at lower res for perf
+        const off  = document.createElement('canvas');
+        off.width  = off.height = size;
+        const octx = off.getContext('2d');
+
+        // Draw image grayscale
+        octx.drawImage(img, 0, 0, size, size);
+        const data = octx.getImageData(0, 0, size, size);
+        const px   = data.data;
+
+        // Convert to grayscale luminance array
+        const gray = new Float32Array(size * size);
+        for (let i = 0; i < size * size; i++) {
+            const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2];
+            gray[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+        }
+
+        // Sobel operator
+        const edges = new Uint8Array(size * size);
+        for (let y = 1; y < size - 1; y++) {
+            for (let x = 1; x < size - 1; x++) {
+                const i = y * size + x;
+                const gx =
+                    -gray[i - size - 1] - 2 * gray[i - 1] - gray[i + size - 1] +
+                     gray[i - size + 1] + 2 * gray[i + 1] + gray[i + size + 1];
+                const gy =
+                    -gray[i - size - 1] - 2 * gray[i - size] - gray[i - size + 1] +
+                     gray[i + size - 1] + 2 * gray[i + size] + gray[i + size + 1];
+                edges[i] = Math.min(255, Math.sqrt(gx * gx + gy * gy) * 2.5);
+            }
+        }
+
+        edgeData = { edges, size };
+        imgData  = { width: img.naturalWidth || size, height: img.naturalHeight || size };
+
+        // Initial draw
+        drawReveal(0);
+    }
+
+    // ── Drawing ────────────────────────────────────────────────────────────────
+    const W = () => canvas.width  / (window.devicePixelRatio || 1);
+    const H = () => canvas.height / (window.devicePixelRatio || 1);
+
+    function drawReveal(progress) {
+        // progress 0–1
+        const w = W(), h = H();
+        ctx.clearRect(0, 0, w, h);
+
+        if (!img) return;
+
+        // Phase breakdown:
+        //   0.00–0.15  faint pencil texture
+        //   0.15–0.50  edge-aware top-to-bottom line reveal
+        //   0.50–0.85  image fades in behind edge lines
+        //   0.85–1.00  full image, final ink pass + sweep
+
+        const p = Math.max(0, Math.min(1, progress));
+
+        // ── 1. Background tint ────────────────────────────────────────────────
+        ctx.fillStyle = `rgba(5,8,30,${0.6 - p * 0.6})`;
+        ctx.fillRect(0, 0, w, h);
+
+        // ── 2. Base image (fades in from p=0.4) ───────────────────────────────
+        if (p > 0.4) {
+            const imgAlpha = Math.min(1, (p - 0.4) / 0.45);
+            ctx.globalAlpha = imgAlpha;
+            ctx.drawImage(img, 0, 0, w, h);
+            ctx.globalAlpha = 1;
+        }
+
+        // ── 3. Edge-aware reveal mask ─────────────────────────────────────────
+        // We draw a dark overlay and cut it away using edge lines
+        if (p < 0.95 && edgeData) {
+            const revealLine = p * h * 1.3; // leading edge of reveal (goes slightly past bottom)
+            const { edges, size } = edgeData;
+            const scaleX = w / size;
+            const scaleY = h / size;
+
+            // Dark mask above reveal line, fading below
+            const maskAlpha = Math.max(0, 1 - p * 1.1);
+            ctx.fillStyle = `rgba(5,8,30,${maskAlpha})`;
+            ctx.fillRect(0, 0, w, h);
+
+            // Draw edge strokes in the reveal zone
+            const lineAlpha = Math.min(1, p * 2);
+            ctx.strokeStyle = `rgba(0,0,0,${lineAlpha})`;
+            ctx.lineWidth = 0.6;
+            ctx.lineCap = 'round';
+
+            const bandH = h * 0.35; // how tall the active drawing band is
+
+            for (let sy = 0; sy < size; sy++) {
+                const wy = sy * scaleY;
+                const distFromFront = revealLine - wy;
+                if (distFromFront < 0 || distFromFront > bandH) continue;
+
+                // Stroke opacity based on distance from leading edge
+                const strokeAlpha = Math.min(1, distFromFront / (bandH * 0.5));
+
+                for (let sx = 0; sx < size; sx++) {
+                    const edgeVal = edges[sy * size + sx];
+                    if (edgeVal < 30) continue;
+
+                    const wx = sx * scaleX;
+                    const len = (edgeVal / 255) * 2.5 + 0.5;
+                    // Add slight random wobble for sketch feel
+                    const wobble = (Math.sin(sx * 7.3 + sy * 3.1) * 0.8);
+
+                    ctx.globalAlpha = strokeAlpha * (edgeVal / 255) * 0.9;
+                    ctx.beginPath();
+                    ctx.moveTo(wx + wobble, wy);
+                    ctx.lineTo(wx + wobble + len, wy + len * 0.3);
+                    ctx.stroke();
+                }
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // ── 4. Pencil grain overlay (early phase) ─────────────────────────────
+        if (p < 0.6) {
+            const grainAlpha = (1 - p / 0.6) * 0.18;
+            ctx.globalAlpha = grainAlpha;
+            // Draw fine horizontal pencil lines
+            ctx.strokeStyle = '#1a1a2e';
+            ctx.lineWidth = 0.4;
+            for (let y = 0; y < h; y += 2.2) {
+                ctx.beginPath();
+                ctx.moveTo(0, y + Math.sin(y * 0.3) * 0.5);
+                ctx.lineTo(w, y + Math.sin(y * 0.3 + 1) * 0.5);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // ── 5. Final light sweep (p > 0.92) ───────────────────────────────────
+        if (p > 0.92 && !sweepDone) {
+            const sweepP = (p - 0.92) / 0.08;
+            const sweepX = sweepP * (w + 80) - 40;
+            const grad = ctx.createLinearGradient(sweepX - 60, 0, sweepX + 60, 0);
+            grad.addColorStop(0,   'rgba(255,255,255,0)');
+            grad.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+            grad.addColorStop(1,   'rgba(255,255,255,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            if (sweepP >= 1) sweepDone = true;
+        }
+    }
+
+    function drawFinal(progress) {
+        drawReveal(progress);
+    }
+
+    // ── Scroll-driven reveal ───────────────────────────────────────────────────
+    function observeScroll() {
+        // On mobile / reduced-motion: skip to complete immediately
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            revealProg = 1;
+            isComplete = true;
+            drawReveal(1);
+            return;
+        }
+
+        function onScroll() {
+            const rect   = wrapper.getBoundingClientRect();
+            const viewH  = window.innerHeight;
+            // Start reveal when element enters viewport, complete when it's fully scrolled past
+            const start  = viewH * 0.9;    // element top enters 90% from top
+            const end    = viewH * -0.1;   // element bottom exits at top 10%
+
+            // Map rect.top from start→end to progress 0→1
+            const raw    = (start - rect.top) / (start - end);
+            const target = Math.max(0, Math.min(1, raw));
+
+            revealProg = target;
+            drawReveal(revealProg);
+
+            if (revealProg >= 1 && !isComplete) {
+                isComplete = true;
+                wrapper.classList.add('sweep-active');
+                setTimeout(() => wrapper.classList.remove('sweep-active'), 700);
+            }
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll(); // run once on load
+    }
+
+    // ── Mouse 3D tilt + cursor tracking ───────────────────────────────────────
+    function bindMouse() {
+        const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        if (isMobile) return;
+
+        function animateTilt() {
+            const EASE = 0.09;
+            tiltX += (targetTX - tiltX) * EASE;
+            tiltY += (targetTY - tiltY) * EASE;
+
+            const rx = tiltY * 6;   // vertical mouse → rotate X (pitch)
+            const ry = tiltX * 6;   // horizontal mouse → rotate Y (yaw)
+
+            wrapper.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+            rafTilt = requestAnimationFrame(animateTilt);
+        }
+        animateTilt();
+
+        wrapper.addEventListener('mousemove', (e) => {
+            if (!isComplete) return;
+            const rect = wrapper.getBoundingClientRect();
+            // Normalise to -1 → +1
+            targetTX = ((e.clientX - rect.left) / rect.width  - 0.5) * 2;
+            targetTY = ((e.clientY - rect.top)  / rect.height - 0.5) * 2;
+        });
+
+        wrapper.addEventListener('mouseleave', () => {
+            targetTX = 0;
+            targetTY = 0;
+        });
+    }
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    loadImage();
 })();

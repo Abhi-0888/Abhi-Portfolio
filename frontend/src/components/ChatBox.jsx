@@ -1,252 +1,216 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import useGameStore from '../stores/gameStore'
+
+// Empty string = use Vite proxy (relative /api/...) which forwards to localhost:5000
+// Set VITE_API_URL in frontend/.env to override (e.g. for production)
+const API_BASE = import.meta.env.VITE_API_URL ?? ''
+
+const QUICK_ACTIONS = [
+  { label: '👤 Who is Abisekh?',  msg: 'Who is Abisekh and what does he do?' },
+  { label: '🛡 Projects',         msg: 'What projects has Abisekh built?' },
+  { label: '⚛ Quantum research', msg: "Tell me about Abisekh's quantum computing research." },
+  { label: '🎨 Digital art',     msg: "Tell me about Abisekh's digital art collection." },
+  { label: '📬 Contact',         msg: "How can I contact Abisekh or see his work?" },
+]
 
 export default function ChatBox({ setIsThinking }) {
   const [messages, setMessages] = useState([
-    { role: 'ai', text: 'Hello! I am your AI agent. How can I assist you today?' }
+    {
+      role: 'ai',
+      text: "Hey! I'm Abisekh's personal AI agent. I live in his 3D world and know everything about him. Ask me anything — his projects, research, art, or just say hi! 👋",
+    },
   ])
   const [inputMessage, setInputMessage] = useState('')
-  const [isListening, setIsListening] = useState(false)
+  const [isListening, setIsListening]   = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
-  const [isExpanded, setIsExpanded] = useState(false)
-  const messagesEndRef = useRef(null)
-  const recognitionRef = useRef(null)
+  const [isExpanded, setIsExpanded]     = useState(false)
+  const [showQuickActions, setShowQuickActions] = useState(true)
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }
+  const messagesEndRef  = useRef(null)
+  const recognitionRef  = useRef(null)
+  const textareaRef     = useRef(null)
 
+  // Auto-scroll to latest message
   useEffect(() => {
-    scrollToBottom()
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
+  // Init speech recognition
   useEffect(() => {
-    // Initialize Web Speech API
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-      recognitionRef.current = new SpeechRecognition()
-      recognitionRef.current.continuous = false
-      recognitionRef.current.interimResults = false
-      recognitionRef.current.lang = 'en-US'
-
-      recognitionRef.current.onresult = (event) => {
-        const transcript = event.results[0][0].transcript
-        setInputMessage(transcript)
-        setIsListening(false)
-      }
-
-      recognitionRef.current.onerror = () => {
-        setIsListening(false)
-      }
-
-      recognitionRef.current.onend = () => {
-        setIsListening(false)
-      }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (SR) {
+      const rec = new SR()
+      rec.continuous = false
+      rec.interimResults = false
+      rec.lang = 'en-US'
+      rec.onresult = (e) => { setInputMessage(e.results[0][0].transcript); setIsListening(false) }
+      rec.onerror  = () => setIsListening(false)
+      rec.onend    = () => setIsListening(false)
+      recognitionRef.current = rec
     }
-
-    // Generate a persistent user ID if not exists
     if (!localStorage.getItem('userId')) {
       localStorage.setItem('userId', `user_${Math.random().toString(36).substring(2, 15)}`)
     }
   }, [])
 
-  const speak = (text) => {
+  const speak = useCallback((text) => {
+    if (!window.speechSynthesis) return
+    window.speechSynthesis.cancel()
     const utterance = new SpeechSynthesisUtterance(text)
-    utterance.rate = 0.9
-    utterance.pitch = 1
+    utterance.rate  = 0.92
+    utterance.pitch = 1.0
     window.speechSynthesis.speak(utterance)
-  }
+  }, [])
 
-  const handleSend = async () => {
-    if (!inputMessage.trim()) return
-
-    const userMessage = inputMessage.trim()
+  const sendMessage = useCallback(async (text) => {
+    if (!text.trim() || isProcessing) return
+    const userMessage = text.trim()
     setInputMessage('')
     setIsProcessing(true)
     setIsThinking(true)
-
-    // Add user message to chat
+    setShowQuickActions(false)
     setMessages(prev => [...prev, { role: 'user', text: userMessage }])
 
     try {
-      const response = await fetch('http://localhost:5000/api/chat', {
+      const res = await fetch(`${API_BASE}/api/chat`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           message: userMessage,
-          userId: localStorage.getItem('userId') || 'default'
+          userId: localStorage.getItem('userId') || 'default',
         }),
       })
 
-      const data = await response.json()
-      const aiResponse = data.message || 'I apologize, but I could not process your request.'
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const data = await res.json()
+      const aiText = data.message || 'I had trouble processing that — please try again.'
       const chatId = data.chatId
 
-      // Add AI response to chat with chatId for feedback
-      setMessages(prev => [...prev, { 
-        role: 'ai', 
-        text: aiResponse,
-        chatId: chatId 
-      }])
+      setMessages(prev => [...prev, { role: 'ai', text: aiText, chatId }])
+      speak(aiText)
 
-      // Speak the response
-      speak(aiResponse)
-    } catch (error) {
-      console.error('Error:', error)
-      const errorMessage = 'Sorry, I encountered an error. Please try again.'
-      setMessages(prev => [...prev, { role: 'ai', text: errorMessage }])
-      speak(errorMessage)
+    } catch (err) {
+      console.error('Chat error:', err)
+      const errMsg = "Sorry, I can't reach my brain right now. Make sure the backend is running!"
+      setMessages(prev => [...prev, { role: 'ai', text: errMsg }])
+      speak(errMsg)
     } finally {
       setIsProcessing(false)
       setIsThinking(false)
     }
-  }
+  }, [isProcessing, speak, setIsThinking])
+
+  const handleSend = () => sendMessage(inputMessage)
 
   const handleVoiceInput = () => {
-    if (!recognitionRef.current) {
-      alert('Speech recognition not supported in your browser.')
-      return
-    }
-
-    if (isListening) {
-      recognitionRef.current.stop()
-      setIsListening(false)
-    } else {
-      recognitionRef.current.start()
-      setIsListening(true)
-    }
+    if (!recognitionRef.current) { alert('Speech recognition not supported in your browser.'); return }
+    if (isListening) { recognitionRef.current.stop(); setIsListening(false) }
+    else { recognitionRef.current.start(); setIsListening(true) }
   }
 
   const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSend()
-    }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() }
   }
 
   const submitFeedback = async (chatId, feedback) => {
+    if (!chatId) return
     try {
-      await fetch('http://localhost:5000/api/feedback', {
+      await fetch(`${API_BASE}/api/feedback`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chatId, feedback }),
       })
-      
-      // Update the message in state to show feedback was given
-      setMessages(prev => 
-        prev.map(msg => 
-          msg.chatId === chatId 
-            ? { ...msg, feedback } 
-            : msg
-        )
-      )
-    } catch (error) {
-      console.error('Error submitting feedback:', error)
+      setMessages(prev => prev.map(m => m.chatId === chatId ? { ...m, feedback } : m))
+    } catch (e) {
+      console.error('Feedback error:', e)
     }
   }
 
-  const FeedbackButtons = ({ chatId, feedback }) => {
+  const FeedbackRow = ({ chatId, feedback }) => {
     if (!chatId || feedback) return null
-    
+    const opts = [
+      { val: 'unhelpful',       label: '👎', title: 'Not helpful',      cls: 'text-red-400' },
+      { val: 'somewhat_helpful',label: '🤔', title: 'Somewhat helpful', cls: 'text-yellow-400' },
+      { val: 'helpful',         label: '👍', title: 'Helpful',          cls: 'text-green-400' },
+      { val: 'very_helpful',    label: '⭐', title: 'Very helpful',     cls: 'text-blue-400' },
+    ]
     return (
-      <div className="flex mt-2 space-x-2 justify-end">
-        <button 
-          onClick={() => submitFeedback(chatId, 'unhelpful')}
-          className="text-xs px-2 py-1 rounded-md bg-red-500/20 text-red-400 hover:bg-red-500/30"
-        >
-          Not Helpful
-        </button>
-        <button 
-          onClick={() => submitFeedback(chatId, 'somewhat_helpful')}
-          className="text-xs px-2 py-1 rounded-md bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30"
-        >
-          Somewhat Helpful
-        </button>
-        <button 
-          onClick={() => submitFeedback(chatId, 'helpful')}
-          className="text-xs px-2 py-1 rounded-md bg-green-500/20 text-green-400 hover:bg-green-500/30"
-        >
-          Helpful
-        </button>
-        <button 
-          onClick={() => submitFeedback(chatId, 'very_helpful')}
-          className="text-xs px-2 py-1 rounded-md bg-blue-500/20 text-blue-400 hover:bg-blue-500/30"
-        >
-          Very Helpful
-        </button>
+      <div className="flex gap-1 mt-1 justify-end">
+        {opts.map(o => (
+          <button
+            key={o.val}
+            title={o.title}
+            onClick={() => submitFeedback(chatId, o.val)}
+            className={`text-base px-1 rounded hover:scale-125 transition-transform ${o.cls}`}
+          >
+            {o.label}
+          </button>
+        ))}
       </div>
     )
   }
 
-  const toggleChatExpansion = () => {
-    setIsExpanded(!isExpanded)
-  }
-
   return (
-    <div style={{position: 'fixed', right: 0, bottom: 0, margin: 0, padding: 0, top: 'auto', left: 'auto', zIndex: 50}} className={`w-[450px] transition-all duration-500 ${isExpanded ? 'h-[550px]' : 'h-auto'}`}>
-      {/* Toggle button */}
-      <button 
-        onClick={toggleChatExpansion}
-        className="absolute -top-12 right-4 z-20 p-2 rounded-full bg-black/40 backdrop-blur-xl border border-neon-blue/30 text-neon-blue hover:bg-black/60 transition-all"
+    <div
+      style={{ position: 'fixed', right: 0, bottom: 0, margin: 0, padding: 0, zIndex: 50 }}
+      className="w-[420px] max-w-[98vw] transition-all duration-500"
+    >
+      {/* Expand toggle */}
+      <button
+        onClick={() => setIsExpanded(e => !e)}
+        className="absolute -top-10 right-3 z-20 p-1.5 rounded-full bg-black/50 backdrop-blur-xl border border-neon-blue/30 text-neon-blue hover:bg-black/70 transition-all"
+        title={isExpanded ? 'Collapse' : 'Expand'}
       >
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-          {isExpanded ? (
-            <path fillRule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clipRule="evenodd" />
-          ) : (
-            <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-          )}
+        <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+          {isExpanded
+            ? <path fillRule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clipRule="evenodd" />
+            : <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />}
         </svg>
       </button>
-      
-      {/* Chat container with glassmorphism */}
-      <div className="relative z-10 rounded-2xl overflow-hidden backdrop-blur-xl border border-neon-blue/20 shadow-[0_0_15px_rgba(0,240,255,0.3)]">
-        {/* Chat Messages */}
-        <div 
-          className={`bg-black/60 overflow-y-auto p-6 transition-all duration-500 ${
-            isExpanded ? 'max-h-[400px]' : 'max-h-[250px]'
-          }`}
-          style={{
-            backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(77, 0, 255, 0.15) 0%, rgba(0, 0, 0, 0.5) 100%)'
-          }}
+
+      {/* Chat panel */}
+      <div className="rounded-tl-2xl overflow-hidden backdrop-blur-xl border-t border-l border-neon-blue/20 shadow-[0_0_20px_rgba(0,240,255,0.2)] bg-black/60">
+
+        {/* Header bar */}
+        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-neon-blue/10 bg-black/40">
+          <div className={`w-2 h-2 rounded-full ${isProcessing ? 'bg-yellow-400 animate-pulse' : 'bg-neon-cyan'}`} />
+          <span className="text-neon-cyan text-xs font-mono font-semibold tracking-wider flex-1">
+            ABISEKH'S AI AGENT
+          </span>
+          <span className="text-gray-600 text-xs font-mono">{isProcessing ? 'thinking…' : 'online'}</span>
+        </div>
+
+        {/* Messages */}
+        <div
+          className={`overflow-y-auto p-4 transition-all duration-500 ${isExpanded ? 'max-h-[420px]' : 'max-h-[220px]'}`}
+          style={{ backgroundImage: 'radial-gradient(circle at 50% 100%, rgba(77,0,255,0.12) 0%, transparent 70%)' }}
         >
           {messages.map((msg, idx) => (
-            <div
-              key={idx}
-              className={`mb-4 flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} flex-col animate-fadeIn`}
-            >
+            <div key={idx} className={`mb-3 flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} animate-fadeIn`}>
               <div
-                className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                   msg.role === 'user'
-                    ? 'bg-neon-blue/20 text-neon-blue border border-neon-blue/50 self-end backdrop-blur-md'
-                    : 'bg-neon-purple/20 text-neon-purple border border-neon-purple/50 self-start backdrop-blur-md'
+                    ? 'bg-neon-blue/15 text-neon-blue border border-neon-blue/40 backdrop-blur-md'
+                    : 'bg-neon-purple/15 text-neon-purple border border-neon-purple/40 backdrop-blur-md'
                 }`}
-                style={{
-                  boxShadow: msg.role === 'user' 
-                    ? '0 0 10px rgba(0, 240, 255, 0.2)' 
-                    : '0 0 10px rgba(157, 78, 221, 0.2)'
-                }}
               >
-                <p className="text-sm leading-relaxed">{msg.text}</p>
+                {msg.text}
                 {msg.feedback && (
-                  <div className="mt-1 text-xs opacity-70">
-                    Feedback: {msg.feedback.replace('_', ' ')}
-                  </div>
+                  <div className="mt-1 text-xs opacity-50">✓ {msg.feedback.replace('_', ' ')}</div>
                 )}
               </div>
-              {msg.role === 'ai' && <FeedbackButtons chatId={msg.chatId} feedback={msg.feedback} />}
+              {msg.role === 'ai' && <FeedbackRow chatId={msg.chatId} feedback={msg.feedback} />}
             </div>
           ))}
+
+          {/* Typing indicator */}
           {isProcessing && (
-            <div className="flex justify-start mb-4">
-              <div className="bg-neon-purple/20 rounded-2xl px-4 py-3 border border-neon-purple/50 backdrop-blur-md">
-                <div className="flex space-x-2">
-                  <div className="w-2 h-2 bg-neon-purple rounded-full animate-bounce" style={{ animationDelay: '0s' }}></div>
-                  <div className="w-2 h-2 bg-neon-purple rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                  <div className="w-2 h-2 bg-neon-purple rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+            <div className="flex items-start mb-3">
+              <div className="bg-neon-purple/15 rounded-2xl px-4 py-3 border border-neon-purple/40">
+                <div className="flex gap-1.5">
+                  {[0, 0.2, 0.4].map((d, i) => (
+                    <div key={i} className="w-1.5 h-1.5 bg-neon-purple rounded-full animate-bounce" style={{ animationDelay: `${d}s` }} />
+                  ))}
                 </div>
               </div>
             </div>
@@ -254,34 +218,55 @@ export default function ChatBox({ setIsThinking }) {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Area */}
-        <div className="flex gap-3 items-center p-4 bg-black/70 backdrop-blur-xl border-t border-neon-blue/20">
+        {/* Quick actions — only shown initially */}
+        {showQuickActions && (
+          <div className="px-4 pb-2 flex flex-wrap gap-1.5">
+            {QUICK_ACTIONS.map((qa, i) => (
+              <button
+                key={i}
+                onClick={() => sendMessage(qa.msg)}
+                className="text-xs px-2.5 py-1 rounded-full border border-neon-blue/25 bg-black/30 text-neon-cyan/70 hover:border-neon-blue/60 hover:text-neon-cyan hover:bg-neon-blue/10 transition-all font-mono"
+              >
+                {qa.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Input row */}
+        <div className="flex gap-2 items-end p-3 bg-black/50 border-t border-neon-blue/10">
           <textarea
+            ref={textareaRef}
             value={inputMessage}
-            onChange={(e) => setInputMessage(e.target.value)}
+            onChange={e => setInputMessage(e.target.value)}
             onKeyPress={handleKeyPress}
             onFocus={() => useGameStore.getState().setChatState({ isActive: true })}
             onBlur={() => useGameStore.getState().setChatState({ isActive: false })}
-            placeholder="Type your message..."
-            className="flex-1 bg-black/60 backdrop-blur-xl rounded-xl px-4 py-3 text-neon-blue border border-neon-blue/30 focus:border-neon-blue focus:outline-none focus:ring-2 focus:ring-neon-blue/50 placeholder:text-gray-500 resize-none"
-            rows="1"
+            placeholder="Ask anything about Abisekh…"
+            rows={1}
+            className="flex-1 bg-black/50 backdrop-blur-xl rounded-xl px-3 py-2.5 text-neon-blue text-sm border border-neon-blue/25 focus:border-neon-blue/60 focus:outline-none focus:ring-1 focus:ring-neon-blue/30 placeholder:text-gray-600 resize-none font-mono"
           />
+
+          {/* Voice */}
           <button
             onClick={handleVoiceInput}
-            className={`p-3 rounded-xl border transition-all duration-300 ${
+            title="Voice input"
+            className={`p-2.5 rounded-xl border transition-all shrink-0 ${
               isListening
-                ? 'bg-red-500/20 border-red-500 text-red-500 animate-pulse'
-                : 'bg-black/40 backdrop-blur-xl border-neon-cyan/30 text-neon-cyan hover:border-neon-cyan'
+                ? 'bg-red-500/20 border-red-500 text-red-400 animate-pulse'
+                : 'bg-black/40 border-neon-cyan/20 text-neon-cyan/60 hover:border-neon-cyan/50 hover:text-neon-cyan'
             }`}
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
             </svg>
           </button>
+
+          {/* Send */}
           <button
             onClick={handleSend}
             disabled={!inputMessage.trim() || isProcessing}
-            className="px-6 py-3 bg-gradient-to-r from-neon-blue to-neon-cyan rounded-xl text-white font-semibold hover:shadow-lg hover:shadow-neon-blue/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2.5 bg-gradient-to-r from-neon-blue to-neon-cyan rounded-xl text-white text-sm font-semibold hover:shadow-lg hover:shadow-neon-blue/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0 font-mono"
           >
             Send
           </button>
@@ -290,5 +275,3 @@ export default function ChatBox({ setIsThinking }) {
     </div>
   )
 }
-
-

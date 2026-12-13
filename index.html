@@ -78,7 +78,9 @@
             </div>
             <div class="hero-image" data-animate="fade-left">
                 <div class="image-gradient"></div>
-                <canvas id="avatar-canvas"></canvas>
+                <div id="living-sketch">
+                    <canvas id="sketch-canvas"></canvas>
+                </div>
                 <div class="image-decoration"></div>
             </div>
         </div>
@@ -664,33 +666,94 @@
     <button class="back-to-top" id="backToTop" aria-label="Back to top">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
     </button>
-    <!-- Agent FAB -->
-    <button class="agent-fab" id="agentFab" aria-label="Open Agent">
+    <!-- Agent FAB — cute avatar button -->
+    <button class="agent-fab" id="agentFab" aria-label="Open GUNA-ASTRA Agent">
         <div class="agent-fab-ring"></div>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="10" rx="2"/>
-            <circle cx="12" cy="5" r="2"/>
-            <path d="M12 7v4"/>
-            <line x1="8" y1="16" x2="8" y2="16" stroke-width="3" stroke-linecap="round"/>
-            <line x1="12" y1="16" x2="12" y2="16" stroke-width="3" stroke-linecap="round"/>
-            <line x1="16" y1="16" x2="16" y2="16" stroke-width="3" stroke-linecap="round"/>
+        <!-- Cute avatar face drawn in SVG -->
+        <svg class="agent-avatar-face" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Head -->
+            <circle cx="18" cy="18" r="15" fill="url(#headGrad)" />
+            <!-- Ears -->
+            <ellipse cx="4" cy="16" rx="3.5" ry="4.5" fill="#6366f1"/>
+            <ellipse cx="32" cy="16" rx="3.5" ry="4.5" fill="#6366f1"/>
+            <ellipse cx="4" cy="16" rx="2" ry="3" fill="#818cf8"/>
+            <ellipse cx="32" cy="16" rx="2" ry="3" fill="#818cf8"/>
+            <!-- Visor / eye area -->
+            <rect x="9" y="12" width="18" height="8" rx="4" fill="#0f172a" opacity="0.85"/>
+            <!-- Eyes (glowing dots) -->
+            <circle cx="14" cy="16" r="2.5" fill="#00e5ff"/>
+            <circle cx="22" cy="16" r="2.5" fill="#00e5ff"/>
+            <circle cx="14.8" cy="15.2" r="0.9" fill="white" opacity="0.8"/>
+            <circle cx="22.8" cy="15.2" r="0.9" fill="white" opacity="0.8"/>
+            <!-- Smile -->
+            <path d="M13 23 Q18 27 23 23" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            <!-- Antenna -->
+            <line x1="18" y1="3" x2="18" y2="7" stroke="#818cf8" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="18" cy="2.5" r="1.8" fill="#6366f1"/>
+            <!-- Cheek blush -->
+            <ellipse cx="11" cy="21" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.35"/>
+            <ellipse cx="25" cy="21" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.35"/>
+            <defs>
+                <radialGradient id="headGrad" cx="40%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#312e81"/>
+                    <stop offset="100%" stop-color="#1e1b4b"/>
+                </radialGradient>
+            </defs>
         </svg>
+        <!-- Thinking dots (shown when active) -->
+        <span class="agent-fab-dots" id="agentFabDots">
+            <span></span><span></span><span></span>
+        </span>
     </button>
 
-    <!-- Agent Panel -->
+    <!-- Agent Panel — chat companion style -->
     <div class="agent-panel" id="agentPanel">
+        <!-- Avatar header -->
         <div class="agent-panel-header">
-            <div class="agent-status-dot"></div>
-            <h4>GUNA-ASTRA Agent</h4>
-            <span>● ACTIVE</span>
-            <button class="agent-panel-close" id="agentPanelClose">✕</button>
+            <div class="agent-avatar-header">
+                <!-- Mini avatar -->
+                <div class="agent-avatar-mini">
+                    <svg width="42" height="42" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="18" cy="18" r="15" fill="url(#headGrad2)"/>
+                        <ellipse cx="4" cy="16" rx="3.5" ry="4.5" fill="#6366f1"/>
+                        <ellipse cx="32" cy="16" rx="3.5" ry="4.5" fill="#6366f1"/>
+                        <ellipse cx="4" cy="16" rx="2" ry="3" fill="#818cf8"/>
+                        <ellipse cx="32" cy="16" rx="2" ry="3" fill="#818cf8"/>
+                        <rect x="9" y="12" width="18" height="8" rx="4" fill="#0f172a" opacity="0.85"/>
+                        <circle cx="14" cy="16" r="2.5" fill="#00e5ff"/>
+                        <circle cx="22" cy="16" r="2.5" fill="#00e5ff"/>
+                        <circle cx="14.8" cy="15.2" r="0.9" fill="white" opacity="0.8"/>
+                        <circle cx="22.8" cy="15.2" r="0.9" fill="white" opacity="0.8"/>
+                        <path d="M13 23 Q18 27 23 23" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                        <line x1="18" y1="3" x2="18" y2="7" stroke="#818cf8" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="18" cy="2.5" r="1.8" fill="#6366f1"/>
+                        <ellipse cx="11" cy="21" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.35"/>
+                        <ellipse cx="25" cy="21" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.35"/>
+                        <defs>
+                            <radialGradient id="headGrad2" cx="40%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#312e81"/>
+                                <stop offset="100%" stop-color="#1e1b4b"/>
+                            </radialGradient>
+                        </defs>
+                    </svg>
+                    <div class="agent-status-dot"></div>
+                </div>
+                <div class="agent-name-block">
+                    <span class="agent-name">GUNA-ASTRA</span>
+                    <span class="agent-status-label">● Online &amp; Ready</span>
+                </div>
+            </div>
+            <button class="agent-panel-close" id="agentPanelClose" aria-label="Close">✕</button>
         </div>
+
+        <!-- Chat bubble intro -->
         <div class="agent-panel-body">
             <div class="agent-teleport-area">
-                <p class="agent-teleport-text">Let's teleport to the virtual world</p>
+                <p class="agent-teleport-text">Enter my virtual world</p>
                 <a href="http://localhost:5173" target="_blank" class="agent-launch-btn">
-                    <span>Enter</span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    <span class="agent-launch-icon">🌐</span>
+                    <span>Teleport</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </a>
             </div>
         </div>
@@ -713,6 +776,8 @@
         const panel = document.getElementById('agentPanel');
         const close = document.getElementById('agentPanelClose');
         if (!fab || !panel) return;
+
+        // Toggle panel
         fab.addEventListener('click', function() {
             const open = panel.classList.toggle('open');
             fab.classList.toggle('active', open);
@@ -728,6 +793,50 @@
                 fab.classList.remove('active');
             }
         });
+
+        // Quick answers for chips (static — no API call needed for these)
+        const QUICK = {
+            'Who is Abisekh?':      "I'm Abisekh — a Cybersecurity Specialist & Quantum Computing Researcher from India 🇮🇳. I build autonomous AI agents, quantum-inspired defense systems, and immersive 3D experiences.",
+            'What is GUNA-ASTRA?':  "GUNA-ASTRA is my flagship AI project — a hierarchical autonomous agent system where a central intelligence orchestrates specialized sub-agents for security operations. Think of it as an AI-powered command center 🛡.",
+            'What are his skills?': "Full-stack dev (React, Node, Python), Quantum computing (Qiskit), Cybersecurity (Zero-Trust, PenTest, PQC), 3D art (Blender, Three.js), and LLM/AI agent architectures ⚡.",
+            'Show me his art':      "I've created 4 original 3D art pieces in Blender — \"Eclipse of the Soul\", \"The Weight of Time\", \"The Archive of Forgotten Dreams\", and \"The Bridge Between Shadows\" 🎨. Check the Arts page!",
+        };
+
+        const chips      = document.getElementById('agentChips');
+        const qaArea     = document.getElementById('agentQuickAnswer');
+        const thinking   = document.getElementById('agentThinking');
+        const answerText = document.getElementById('agentAnswerText');
+
+        if (chips) {
+            chips.querySelectorAll('.agent-chip').forEach(function(chip) {
+                chip.addEventListener('click', function() {
+                    const q = chip.dataset.q;
+                    qaArea.style.display = 'block';
+                    answerText.style.display = 'none';
+                    thinking.style.display = 'flex';
+                    answerText.textContent = '';
+
+                    setTimeout(function() {
+                        thinking.style.display = 'none';
+                        answerText.textContent = QUICK[q] || 'Ask me anything in the 3D world!';
+                        answerText.style.display = 'block';
+                    }, 900);
+
+                    // Highlight active chip
+                    chips.querySelectorAll('.agent-chip').forEach(function(c) { c.classList.remove('active'); });
+                    chip.classList.add('active');
+                });
+            });
+        }
+
+        // Animate eyes blinking on the FAB
+        setInterval(function() {
+            var eyes = document.querySelectorAll('.agent-avatar-face circle[fill="#00e5ff"]');
+            eyes.forEach(function(e) { e.setAttribute('r', '1'); });
+            setTimeout(function() {
+                eyes.forEach(function(e) { e.setAttribute('r', '2.5'); });
+            }, 120);
+        }, 3800);
     })();
     </script>
 </body>

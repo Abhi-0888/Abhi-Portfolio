@@ -22,8 +22,9 @@ class ConversationService {
 
     async getConversationHistory(userId, limit = 10) {
         try {
+            // Sort ascending so messages are in chronological order for the model
             const history = await Chat.find({ userId })
-                .sort({ timestamp: -1 })
+                .sort({ timestamp: 1 })
                 .limit(limit);
             
             // Flatten the conversation history into a single array of messages
@@ -90,8 +91,6 @@ class ConversationService {
                     .sort({ timestamp: -1 })
                     .limit(limit - relevantChats.length);
                 }
-                relevantChats = [...relevantChats, ...additionalChats];
-                
                 relevantChats = [...relevantChats, ...additionalChats];
             }
 
