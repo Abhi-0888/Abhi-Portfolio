@@ -1,4 +1,4 @@
-﻿// ========================================
+// ========================================
 // ABISEKH PORTFOLIO - CYBER/QUANTUM THEME
 // ========================================
 import * as THREE from 'three';
@@ -100,6 +100,14 @@ const openPdfBtn = document.getElementById('openPdfButton');
 if (openPdfBtn) {
     openPdfBtn.addEventListener('click', function() {
         window.open('cv.pdf', '_blank');
+    });
+}
+
+// My Arts button (previously an inline onclick)
+const myArtsBtn = document.getElementById('myArtsBtn');
+if (myArtsBtn) {
+    myArtsBtn.addEventListener('click', function() {
+        location.href = 'arts.html';
     });
 }
 

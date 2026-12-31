@@ -52,7 +52,7 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                         My CV
                     </button>
-                    <button class="btn secondary" onclick="location.href='arts.html';">
+                    <button class="btn secondary" id="myArtsBtn">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
                         My Arts
                     </button>
@@ -750,66 +750,6 @@
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
     <script type="module" src="js/home.js"></script>
     <script src="js/portrait.js"></script>
-    <script>
-    (function() {
-        const fab   = document.getElementById('agentFab');
-        const panel = document.getElementById('agentPanel');
-        const close = document.getElementById('agentPanelClose');
-        if (!fab || !panel) return;
-
-        // Toggle panel
-        fab.addEventListener('click', function() {
-            const open = panel.classList.toggle('open');
-            fab.classList.toggle('active', open);
-        });
-        close.addEventListener('click', function(e) {
-            e.stopPropagation();
-            panel.classList.remove('open');
-            fab.classList.remove('active');
-        });
-        document.addEventListener('click', function(e) {
-            if (!panel.contains(e.target) && e.target !== fab && !fab.contains(e.target)) {
-                panel.classList.remove('open');
-                fab.classList.remove('active');
-            }
-        });
-
-        // Quick answers for chips (static — no API call needed for these)
-        const QUICK = {
-            'Who is Abisekh?':      "I'm Abisekh — a Cybersecurity Specialist & Quantum Computing Researcher from India 🇮🇳. I build autonomous AI agents, quantum-inspired defense systems, and immersive 3D experiences.",
-            'What is GUNA-ASTRA?':  "GUNA-ASTRA is my flagship AI project — a hierarchical autonomous agent system where a central intelligence orchestrates specialized sub-agents for security operations. Think of it as an AI-powered command center 🛡.",
-            'What are his skills?': "Full-stack dev (React, Node, Python), Quantum computing (Qiskit), Cybersecurity (Zero-Trust, PenTest, PQC), 3D art (Blender, Three.js), and LLM/AI agent architectures ⚡.",
-            'Show me his art':      "I've created 4 original 3D art pieces in Blender — \"Eclipse of the Soul\", \"The Weight of Time\", \"The Archive of Forgotten Dreams\", and \"The Bridge Between Shadows\" 🎨. Check the Arts page!",
-        };
-
-        const chips      = document.getElementById('agentChips');
-        const qaArea     = document.getElementById('agentQuickAnswer');
-        const thinking   = document.getElementById('agentThinking');
-        const answerText = document.getElementById('agentAnswerText');
-
-        if (chips) {
-            chips.querySelectorAll('.agent-chip').forEach(function(chip) {
-                chip.addEventListener('click', function() {
-                    const q = chip.dataset.q;
-                    qaArea.style.display = 'block';
-                    answerText.style.display = 'none';
-                    thinking.style.display = 'flex';
-                    answerText.textContent = '';
-
-                    setTimeout(function() {
-                        thinking.style.display = 'none';
-                        answerText.textContent = QUICK[q] || 'Ask me anything in the 3D world!';
-                        answerText.style.display = 'block';
-                    }, 900);
-
-                    // Highlight active chip
-                    chips.querySelectorAll('.agent-chip').forEach(function(c) { c.classList.remove('active'); });
-                    chip.classList.add('active');
-                });
-            });
-        }
-
-    })();
-    </script>
+    <script src="js/agent-widget.js"></script>
 </body>
 </html>
