@@ -1,5 +1,10 @@
 const mongoose = require('mongoose');
 
+// Wrap filter values in $eq so a request can never inject query operators
+// (e.g. ?userId[$ne]=x). Our own operator queries are wrapped in
+// mongoose.trusted() where needed.
+mongoose.set('sanitizeFilter', true);
+
 const connectDB = async () => {
   let uri = process.env.MONGODB_URI;
 
