@@ -1249,125 +1249,18 @@ footer::before {
 
 
 /* ============================================
-   HERO SKETCH PORTRAIT + FX LAYER
+   HERO GOLD PORTRAIT CANVAS + FX LAYER
    ============================================ */
 
-/* ===== SKETCH PORTRAIT — lives inside .hero-image ===== */
-.sketch-portrait {
-    position: relative;
-    width: 85%;
-    max-width: 380px;
-    aspect-ratio: 1 / 1;
+/* Gold canvas sits inside .hero-image — same sizing as the old portrait */
+#goldPortrait {
     border-radius: 1.5rem;
-    border: 1px solid var(--border);
     box-shadow: var(--shadow);
-    z-index: 1;
-    overflow: visible;
-    transform-style: preserve-3d;
-    transition: transform 0.08s ease-out;
-    filter: drop-shadow(0 0 10px rgba(0,229,255,.25));
-}
-
-.sketch-portrait canvas,
-.sketch-portrait .sketch-fallback {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 1.5rem;
+    border: 1px solid rgba(180, 140, 60, 0.25);
     display: block;
+    cursor: grab;
 }
-
-.sketch-fallback {
-    display: none;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity .4s;
-}
-
-/* viewfinder brackets — appear once complete */
-.sketch-portrait::before,
-.sketch-portrait::after,
-.sketch-portrait .br1,
-.sketch-portrait .br2 {
-    content: "";
-    position: absolute;
-    width: 7%;
-    aspect-ratio: 1;
-    border: 2px solid var(--primary);
-    opacity: 0;
-    transition: opacity .6s ease, inset .8s cubic-bezier(.2,.8,.2,1);
-    box-shadow: 0 0 10px rgba(0,229,255,.5);
-    z-index: 2;
-}
-.sketch-portrait::before { top: 4%;    left: 4%;  border-right: 0; border-bottom: 0; }
-.sketch-portrait::after  { bottom: 4%; right: 4%; border-left: 0;  border-top: 0;   }
-.sketch-portrait .br1    { top: 4%;    right: 4%; border-left: 0;  border-bottom: 0;}
-.sketch-portrait .br2    { bottom: 4%; left: 4%;  border-right: 0; border-top: 0;   }
-
-.sketch-portrait.complete::before,
-.sketch-portrait.complete::after,
-.sketch-portrait.complete .br1,
-.sketch-portrait.complete .br2 { opacity: .85; }
-
-/* orbit ring */
-.sketch-ring {
-    position: absolute;
-    inset: -4%;
-    border-radius: 50%;
-    border: 1px dashed rgba(0,229,255,.2);
-    animation: sketchSpin 40s linear infinite;
-    pointer-events: none;
-}
-.sketch-ring::after {
-    content: "";
-    position: absolute;
-    top: -4px; left: 50%;
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--primary);
-    box-shadow: 0 0 12px 3px var(--primary);
-}
-@keyframes sketchSpin { to { transform: rotate(360deg); } }
-
-/* pen tip */
-.sketch-pen {
-    position: absolute;
-    width: 0; height: 0;
-    z-index: 3;
-    opacity: 0;
-    transition: opacity .2s;
-    pointer-events: none;
-}
-.sketch-pen::before {
-    content: "";
-    position: absolute;
-    width: 12px; height: 12px;
-    translate: -50% -50%;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 8px 3px var(--primary), 0 0 28px 10px rgba(0,229,255,.5);
-}
-.sketch-pen::after {
-    content: "";
-    position: absolute;
-    width: 40px; height: 40px;
-    translate: -50% -50%;
-    border-radius: 50%;
-    border: 1px solid rgba(0,229,255,.65);
-    animation: penPulse 1s ease-out infinite;
-}
-@keyframes penPulse {
-    from { transform: scale(.4); opacity: 1; }
-    to   { transform: scale(1.4); opacity: 0; }
-}
-
-@media (max-width: 768px) {
-    .sketch-portrait {
-        width: 75%;
-        max-width: 300px;
-    }
-}
+#goldPortrait:active { cursor: grabbing; }
 
 /* ===== PARALLAX ORBS ===== */
 .fx-orb {
@@ -2482,6 +2375,17 @@ form button:hover {
     0%,100% { transform: scale(1);   opacity: 0.55; }
     50%      { transform: scale(1.25); opacity: 0; }
 }
+.agent-fab .agent-bot-art {
+    overflow: visible;
+    transform-origin: 50% 55%;
+    animation: bot-face-float 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 7px rgba(99,102,241,.45));
+}
+.agent-fab:hover .agent-bot-art { animation-duration: 1.25s; }
+@keyframes bot-face-float {
+    0%,100% { transform: translateY(0) rotate(-2deg) scale(1); }
+    50% { transform: translateY(-3px) rotate(2deg) scale(1.04); }
+}
 
 /* Thinking dots on FAB (hidden by default) */
 .agent-fab-dots {
@@ -2671,6 +2575,27 @@ form button:hover {
 .agent-launch-icon { font-size: 1rem; line-height: 1; }
 .agent-launch-btn svg { color: #818cf8; transition: transform 0.2s; }
 .agent-launch-btn:hover svg { transform: translateX(3px); }
+
+/* Match the reference artwork: main chibi (left side of the shared sprite sheet). */
+.agent-bot-art {
+    display:block; width:100%; height:100%;
+    background-image:url('models/bot-reference.png');
+    background-repeat:no-repeat; background-size:200% 200%; background-position:left top;
+    border-radius:inherit;
+}
+.agent-avatar-mini .agent-bot-art { width:42px; height:42px; background-size:92px 92px; }
+.agent-bot-full {
+    flex:0 0 72px; width:72px; height:112px; margin-right:.35rem;
+    background:url('models/bot-reference.png') left top / 133px 133px no-repeat;
+    filter:drop-shadow(0 5px 10px rgba(0,229,255,.18));
+    animation:bot-chibi-float 3.4s ease-in-out infinite;
+}
+@keyframes bot-chibi-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+.agent-teleport-area { flex-wrap:wrap; }
+.agent-teleport-text { min-width:100px; }
+@media (prefers-reduced-motion: reduce) {
+    .agent-fab .agent-bot-art, .agent-bot-full { animation: none; }
+}
 
 /* Hide unused elements */
 .agent-bubble-wrap, .agent-chips, .agent-quick-answer,

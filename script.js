@@ -347,7 +347,7 @@ document.querySelectorAll('.paper-card').forEach(card => {
     const dot  = document.createElement('div');
     const ring = document.createElement('div');
     dot.className  = 'cursor-dot';
-    dot.textContent = 'âˆž';
+    dot.textContent = '\u221e';
     ring.className = 'cursor-ring';
     document.body.appendChild(dot);
     document.body.appendChild(ring);
