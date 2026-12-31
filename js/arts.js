@@ -7,25 +7,29 @@
 
     const ARTWORKS = [
         {
-            src: 'assets/images/arts/art1.jpeg',
+            src: 'assets/images/arts/art1.webp',
+            download: 'assets/images/arts/art1.jpeg',
             title: 'Eclipse of the Soul',
             desc: 'Threshold of Becoming — the journey from despair to hope. A lone figure stands at the edge of a cliff, holding a radiant orb as golden butterflies ascend into a split sky of fire and calm.',
             number: '01'
         },
         {
-            src: 'assets/images/arts/art2.jpeg',
+            src: 'assets/images/arts/art2.webp',
+            download: 'assets/images/arts/art2.jpeg',
             title: 'The Weight of Time',
             desc: 'Bearer of Time — the constant interplay between creation and loss. An hourglass embedded in the spine, sand flowing endlessly as she walks a path through wildflowers.',
             number: '02'
         },
         {
-            src: 'assets/images/arts/art3.jpg',
+            src: 'assets/images/arts/art3.webp',
+            download: 'assets/images/arts/art3.jpg',
             title: 'The Archive of Forgotten Dreams',
             desc: 'Even the dreams we abandon never truly disappear. A cosmic library where every jar holds a captured dream, lit by a nebula overhead.',
             number: '03'
         },
         {
-            src: 'assets/images/arts/art4.jpeg',
+            src: 'assets/images/arts/art4.webp',
+            download: 'assets/images/arts/art4.jpeg',
             title: 'The Bridge Between Shadows',
             desc: 'Transformation is a journey built upon the fragments of who we have been. Two figures on opposing cliffs — ice and fire — connected by fragile stone bridges.',
             number: '04'
@@ -34,6 +38,7 @@
 
     // ===== MATRIX RAIN (same vibe as main page) =====
     (function initMatrixRain() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const canvas = document.createElement('canvas');
         canvas.id = 'matrixCanvas';
         canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.05;';
@@ -72,7 +77,15 @@
             }
         }
 
-        setInterval(draw, 45);
+        let matrixTimer = setInterval(draw, 45);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                clearInterval(matrixTimer);
+                matrixTimer = null;
+            } else if (!matrixTimer) {
+                matrixTimer = setInterval(draw, 45);
+            }
+        });
     })();
 
     // ===== STAR FIELD CANVAS =====
@@ -388,7 +401,7 @@
             lightboxInfo.querySelector('.lightbox-desc').textContent = art.desc;
 
             // Download button
-            if (dlBtn) { dlBtn.href = art.src; dlBtn.setAttribute('download', art.title + '.jpg'); }
+            if (dlBtn) { dlBtn.href = art.download || art.src; dlBtn.setAttribute('download', art.title + '.jpg'); }
 
             updateDots();
         }

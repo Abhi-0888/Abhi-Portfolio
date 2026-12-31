@@ -2,8 +2,6 @@
    ABISEKH PORTFOLIO - CYBER QUANTUM SYSTEM
    ======================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 :root {
     --primary: #00e5ff;
     --primary-light: #67f0ff;
@@ -1551,7 +1549,7 @@ form button:hover {
     justify-content: center;
     text-align: center;
     background: linear-gradient(rgba(4, 8, 16, 0.88), rgba(4, 8, 16, 0.88)),
-    url('../assets/images/artbg.png') center/cover no-repeat fixed;
+    url('../assets/images/artbg.webp') center/cover no-repeat fixed;
     padding: 0 2rem;
     position: relative;
     overflow: hidden;

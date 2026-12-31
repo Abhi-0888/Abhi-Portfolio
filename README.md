@@ -33,11 +33,11 @@ Abhi-Portfolio/
 │   ├── blogs.js          Blog search / filter / reading window
 │   └── arts.js           Art lightbox, download and tilt
 ├── assets/images/
-│   ├── brand/logo.png
-│   ├── arts/             art1.jpeg art2.jpeg art3.jpg art4.jpeg
-│   ├── bot/              head.png torso.png arm.png
-│   ├── portrait/view-front.png
-│   └── artbg.png
+│   ├── brand/logo.webp
+│   ├── arts/             art1.webp art2.webp art3.webp art4.webp (plus original .jpeg/.jpg for full-quality downloads)
+│   ├── bot/              head.webp torso.webp arm.webp
+│   ├── portrait/view-front.webp
+│   └── artbg.webp
 ├── frontend/             The 3D agent app (Vite)
 └── backend/              The AI agent API (Express + MongoDB)
 ```

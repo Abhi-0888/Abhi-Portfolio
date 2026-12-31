@@ -1,13 +1,13 @@
 // ========================================
 // ABISEKH PORTFOLIO - CYBER/QUANTUM THEME
 // ========================================
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// Honour users who ask for reduced motion
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ===== MATRIX RAIN CANVAS =====
 (function initMatrixRain() {
+    if (prefersReducedMotion) return;
     const canvas = document.createElement('canvas');
     canvas.id = 'matrixCanvas';
     canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.06;';
@@ -61,19 +61,38 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         }
     }
 
-    setInterval(drawMatrix, 40);
+    let matrixTimer = setInterval(drawMatrix, 40);
+    // Pause the loop while the tab is hidden
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            clearInterval(matrixTimer);
+            matrixTimer = null;
+        } else if (!matrixTimer) {
+            matrixTimer = setInterval(drawMatrix, 40);
+        }
+    });
 })();
 
 // ===== GLITCH EFFECT ON HERO TITLE =====
 (function initGlitch() {
+    if (prefersReducedMotion) return;
     const h1 = document.querySelector('.hero-content h1');
     if (!h1) return;
-    setInterval(() => {
+    function runGlitch() {
         if (Math.random() > 0.92) {
             h1.classList.add('glitch-active');
             setTimeout(() => h1.classList.remove('glitch-active'), 150);
         }
-    }, 2500);
+    }
+    let glitchTimer = setInterval(runGlitch, 2500);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            clearInterval(glitchTimer);
+            glitchTimer = null;
+        } else if (!glitchTimer) {
+            glitchTimer = setInterval(runGlitch, 2500);
+        }
+    });
 })();
 
 // Initialize Typed.js

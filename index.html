@@ -20,7 +20,7 @@
     <nav id="navbar">
         <div class="nav-container">
             <div class="logo">
-                <img src="assets/images/brand/logo.png" alt="Abhi Logo" style="height:48px;filter:invert(1) drop-shadow(0 0 6px rgba(0,229,255,0.5));">
+                <img src="assets/images/brand/logo.webp" alt="Abhi Logo" style="height:48px;filter:invert(1) drop-shadow(0 0 6px rgba(0,229,255,0.5));">
             </div>
             <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
                 <span></span><span></span><span></span>
@@ -621,7 +621,7 @@
         <div class="footer-container">
             <div class="footer-content">
                 <div class="footer-brand">
-                    <img src="assets/images/brand/logo.png" alt="Logo" class="footer-logo" style="height:52px;filter:invert(1) drop-shadow(0 0 5px rgba(0,229,255,0.4));">
+                    <img src="assets/images/brand/logo.webp" alt="Logo" class="footer-logo" width="808" height="488" loading="lazy" style="height:52px;filter:invert(1) drop-shadow(0 0 5px rgba(0,229,255,0.4));">
                     <p>Cybersecurity specialist & quantum computing researcher — building the secure systems of tomorrow.</p>
                 </div>
                 <div class="footer-links-grid">
@@ -679,10 +679,10 @@
 <path d="M378 1125v-35q6-52 78-52t66 52v35q-70 24-144 0z" fill="url(#gaD)"/>
 <path d="M380 1108q70 22 140 0" fill="none" stroke="#dfe8ff" stroke-width="14"/><path d="M425 1062q30-12 60 0" fill="none" stroke="#00e5ff" stroke-width="10"/></g>
 <path d="M378 845h294l-6 85q-60 38-116 4h-50q-56 34-116-4z" fill="url(#gaD)"/><path d="M382 872h286" stroke="#dfe5f5" stroke-width="22"/><circle cx="525" cy="872" r="19" fill="#00e5ff"/></g>
-<image href="assets/images/bot/torso.png" x="140" y="60" width="700" height="900" clip-path="url(#gaCut)"/>
-<g transform="translate(525 682) scale(.76) translate(-525 -682)"><image href="assets/images/bot/head.png" x="215" y="65" width="590" height="607"/></g>
-<g transform="matrix(-1 0 0 1 1050 0)"><g transform="rotate(32 372 822)"><image href="assets/images/bot/arm.png" x="140" y="60" width="700" height="900"/></g></g>
-<g transform="translate(372 822)"><g class="ga-arm"><g transform="translate(-372 -822)"><image href="assets/images/bot/arm.png" x="140" y="60" width="700" height="900"/></g></g></g>
+<image href="assets/images/bot/torso.webp" x="140" y="60" width="700" height="900" clip-path="url(#gaCut)"/>
+<g transform="translate(525 682) scale(.76) translate(-525 -682)"><image href="assets/images/bot/head.webp" x="215" y="65" width="590" height="607"/></g>
+<g transform="matrix(-1 0 0 1 1050 0)"><g transform="rotate(32 372 822)"><image href="assets/images/bot/arm.webp" x="140" y="60" width="700" height="900"/></g></g>
+<g transform="translate(372 822)"><g class="ga-arm"><g transform="translate(-372 -822)"><image href="assets/images/bot/arm.webp" x="140" y="60" width="700" height="900"/></g></g></g>
 </svg>
     </button>
 
@@ -738,18 +738,9 @@
         </div>
     </div>
 
-    <!-- Import map for Three.js ES modules -->
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-        }
-    }
-    </script>
-    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js" defer></script>
     <script type="module" src="js/home.js"></script>
-    <script src="js/portrait.js"></script>
-    <script src="js/agent-widget.js"></script>
+    <script src="js/portrait.js" defer></script>
+    <script src="js/agent-widget.js" defer></script>
 </body>
 </html>
