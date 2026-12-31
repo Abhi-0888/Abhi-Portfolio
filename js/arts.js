@@ -7,25 +7,25 @@
 
     const ARTWORKS = [
         {
-            src: 'art1.jpeg',
+            src: 'assets/images/arts/art1.jpeg',
             title: 'Eclipse of the Soul',
             desc: 'Threshold of Becoming — the journey from despair to hope. A lone figure stands at the edge of a cliff, holding a radiant orb as golden butterflies ascend into a split sky of fire and calm.',
             number: '01'
         },
         {
-            src: 'art2.jpeg',
+            src: 'assets/images/arts/art2.jpeg',
             title: 'The Weight of Time',
             desc: 'Bearer of Time — the constant interplay between creation and loss. An hourglass embedded in the spine, sand flowing endlessly as she walks a path through wildflowers.',
             number: '02'
         },
         {
-            src: 'art3.jpg',
+            src: 'assets/images/arts/art3.jpg',
             title: 'The Archive of Forgotten Dreams',
             desc: 'Even the dreams we abandon never truly disappear. A cosmic library where every jar holds a captured dream, lit by a nebula overhead.',
             number: '03'
         },
         {
-            src: 'art4.jpeg',
+            src: 'assets/images/arts/art4.jpeg',
             title: 'The Bridge Between Shadows',
             desc: 'Transformation is a journey built upon the fragments of who we have been. Two figures on opposing cliffs — ice and fire — connected by fragile stone bridges.',
             number: '04'

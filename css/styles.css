@@ -1,4 +1,4 @@
-﻿/* ========================================
+/* ========================================
    ABISEKH PORTFOLIO - CYBER QUANTUM SYSTEM
    ======================================== */
 
@@ -1551,7 +1551,7 @@ form button:hover {
     justify-content: center;
     text-align: center;
     background: linear-gradient(rgba(4, 8, 16, 0.88), rgba(4, 8, 16, 0.88)),
-    url('artbg.png') center/cover no-repeat fixed;
+    url('../assets/images/artbg.png') center/cover no-repeat fixed;
     padding: 0 2rem;
     position: relative;
     overflow: hidden;

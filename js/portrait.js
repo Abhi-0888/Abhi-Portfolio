@@ -111,5 +111,5 @@
   new IntersectionObserver(([e]) => seen = e.isIntersecting).observe(cv);
   const i = new Image();
   i.onload = () => { build(i); resize(); new ResizeObserver(resize).observe(cv); requestAnimationFrame(frame); };
-  i.src = 'sketch/view-front.png';
+  i.src = 'assets/images/portrait/view-front.png';
 })();
