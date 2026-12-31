@@ -1,55 +1,42 @@
-// Gold-dust portrait. Every angle is drawn from its own sketch; the dust flows between them.
+// Front-face gold glitter portrait: blinks, twinkles, and scatters around the pointer.
 (() => {
   const cv = document.getElementById('goldPortrait');
   if (!cv) return;
   const ctx = cv.getContext('2d');
-  const G = 430, N = 90000, KEYS = [0, 45, 90, 180];
-  // eyes: [x, y, half width, half height] in each source image
-  const VIEWS = [
-    ['front', [[410, 432, 46, 19], [608, 432, 46, 19]]],
-    ['quarter', [[55, 177, 17, 8], [141, 177, 19, 8]]],
-    ['side', [[70, 178, 14, 8]]],
-    ['back', []]
-  ];
+  const CFG = { count: 80000, radius: 0.14, spread: 0.09, loose: 0.4, dust: 700 };
+  const G = 430, EYES = [[410, 432], [608, 432]];          // eye centres in view-front.png
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let V = [], S = 0, img, buf, angle = 0, goal = 0, hover = false, drag = null, px = -1e4, py = -1e4, next = 2500, seen = true;
-  const ox = new Float32Array(N), oy = new Float32Array(N);
+  let P = [], D = [], S = 0, img, buf, px = -1e4, py = -1e4, next = 2500, seen = true;
 
-  const load = ([name, eyes]) => new Promise((ok, no) => {
-    const i = new Image();
-    i.onerror = no;
-    i.onload = () => {
-      const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
-      c.width = i.width; c.height = i.height; g.drawImage(i, 0, 0);
-      const a = g.getImageData(0, 0, i.width, i.height).data;
-      let top = i.height, bot = 0;
-      for (let y = 0; y < i.height; y++) for (let x = 0; x < i.width; x++)
-        if (a[(y * i.width + x) * 4 + 3] > 128) { top = Math.min(top, y); bot = Math.max(bot, y); }
-      let sum = 0, n = 0;                                    // centre on the head, not the shoulders
-      for (let y = top; y < top + (bot - top) * 0.6; y++) for (let x = 0; x < i.width; x++)
-        if (a[(y * i.width + x) * 4 + 3] > 128) { sum += x; n++; }
-      const k = G * 0.95 / (bot - top), dx = G / 2 - sum / n * k, dy = G * 0.025 - top * k;
-      c.width = c.height = G; g.drawImage(i, dx, dy, i.width * k, i.height * k);
-      const d = g.getImageData(0, 0, G, G).data;
-      g.clearRect(0, 0, G, G); g.filter = 'blur(3px)'; g.drawImage(i, dx, dy, i.width * k, i.height * k);
-      const soft = g.getImageData(0, 0, G, G).data, pts = [];
-      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
-        const m = (y * G + x) * 4;
-        if (d[m + 3] < 128) continue;
-        const l = Math.max(0, Math.min(1, (d[m] + (d[m] - soft[m]) * 0.9) / 255));
-        let eye = 9;
-        for (const [ex, ey, w, h] of eyes) {
-          const u = (x - (ex * k + dx)) / (w * k), v = (y - (ey * k + dy)) / (h * k);
-          if (u * u + v * v < 1) eye = v / Math.sqrt(1 - u * u);
-        }
-        pts.push([(x + Math.random() - 0.5) / G - 0.5, (y + Math.random() - 0.5) / G - 0.5, Math.pow(l, 2.1), eye]);
+  function build(i) {
+    const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+    c.width = c.height = G;
+    const k = G * 0.95 / i.height, dx = (G - i.width * k) / 2, dy = G * 0.025;
+    g.drawImage(i, dx, dy, i.width * k, i.height * k);
+    const d = g.getImageData(0, 0, G, G).data;
+    g.clearRect(0, 0, G, G); g.filter = 'blur(3px)'; g.drawImage(i, dx, dy, i.width * k, i.height * k);
+    const soft = g.getImageData(0, 0, G, G).data, pts = [];
+    const solid = (x, y) => d[(y * G + x) * 4 + 3] > 128;
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+      if (!solid(x, y)) continue;
+      const m = (y * G + x) * 4;
+      const l = Math.max(0, Math.min(1, (d[m] + (d[m] - soft[m])) / 255));
+      let eye = 9;
+      for (const [ex, ey] of EYES) {
+        const u = (x - ex * k - dx) / (46 * k), v = (y - ey * k - dy) / (19 * k);
+        if (u * u + v * v < 1) eye = v / Math.sqrt(1 - u * u);
       }
-      const out = new Float32Array(N * 4);                    // scan order keeps rows together in a morph
-      for (let j = 0; j < N; j++) out.set(pts[Math.floor(j * pts.length / N)], j * 4);
-      ok(out);
-    };
-    i.src = `sketch/view-${name}.png`;
-  });
+      const edge = !solid(Math.max(0, x - 5), y) || !solid(Math.min(G - 1, x + 5), y) || !solid(x, Math.max(0, y - 5));
+      pts.push([x, y, Math.pow(l, 2), eye, edge]);
+    }
+    P = Array.from({ length: CFG.count }, (_, j) => {
+      const [x, y, tone, eye, edge] = pts[Math.floor(j * pts.length / CFG.count)];
+      return { x: (x + Math.random() - 0.5) / G, y: (y + Math.random() - 0.5) / G, tone, eye, edge: edge && Math.random() < 0.5,
+        loose: Math.random() < CFG.loose ? 0.3 + Math.random() * 0.7 : 0.04,
+        a: Math.random() * 6.28, spark: Math.random() < 0.012, ox: 0, oy: 0 };
+    });
+    D = Array.from({ length: CFG.dust }, () => ({ x: Math.random(), y: Math.random(), a: Math.random() * 6.28, big: Math.random() < 0.05 }));
+  }
 
   function resize() {
     S = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2));
@@ -58,66 +45,71 @@
     img = ctx.createImageData(S, S); buf = new Uint32Array(img.data.buffer);
   }
 
+  function dot(x, y, s, r, g, b, a) {
+    x |= 0; y |= 0;
+    if (x < 0 || y < 0 || x > S - s || y > S - s || a <= 0) return;
+    const c = ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+    for (let v = 0; v < s; v++) for (let u = 0; u < s; u++) {
+      const n = (y + v) * S + x + u;
+      if ((buf[n] >>> 24) < a) buf[n] = c;
+    }
+  }
+
+  // bright grain with a four-point glint
+  function sparkle(x, y, s, a) {
+    dot(x, y, s, 255, 246, 214, a);
+    for (let n = 1; n <= 2; n++) for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+      dot(x + u * n * s, y + v * n * s, s, 255, 214, 140, a / (n + 1) | 0);
+  }
+
   function frame(t) {
     requestAnimationFrame(frame);
     if (!seen || !S) return;
     buf.fill(0);
-    // at rest the angle always lands on a real drawing, so faces never overlap
-    const want = hover || drag !== null || still ? goal : [0, 0, 45, 0, -45][Math.floor(t / 3500) % 5];
-    angle += (want - angle) * 0.07;
-    const a = Math.min(180, Math.abs(angle)), flip = angle < 0 ? -1 : 1;
-    const i = a <= 45 ? 0 : a <= 90 ? 1 : 2;
-    let q = (a - KEYS[i]) / (KEYS[i + 1] - KEYS[i]);
-    q = q * q * (3 - 2 * q);
-    const A = V[i], B = V[i + 1], burst = Math.sin(q * Math.PI);
     let blink = 0;
     if (!still && t > next) {
-      const b = (t - next) / 230;
-      if (b >= 1) next = t + 2500 + Math.random() * 3000; else blink = Math.sin(b * Math.PI);
+      const q = (t - next) / 240;
+      if (q >= 1) next = t + 2500 + Math.random() * 3000; else blink = Math.sin(q * Math.PI);
     }
-    const R = S * 0.1, dot = Math.max(1, Math.ceil(S / G - 0.3));
-    for (let j = 0; j < N; j++) {
-      const m = j * 4;
-      // mirrored views cross over smoothly at the front
-      const f = flip < 0 ? -1 : 1, fa = i === 0 ? 1 + (f - 1) * q : f, fb = f;
-      let X = (0.5 + A[m] * fa * (1 - q) + B[m] * fb * q) * S;
-      let Y = (0.5 + A[m + 1] * (1 - q) + B[m + 1] * q) * S;
-      const src = q < 0.5 ? A : B;
-      let tone = A[m + 2] * (1 - q) + B[m + 2] * q;
-      const eye = src[m + 3];
-      if (blink > 0.05 && eye < 9 && eye < 2 * blink - 1) tone = eye > 2 * blink - 1.35 ? 0.05 : 0.6;
-      X += Math.sin(j * 12.9) * burst * S * 0.012;
-      let tx = 0, ty = 0;
+    const R = S * CFG.radius, size = Math.max(1, Math.ceil(S / G - 0.3)), time = still ? 0 : t * 0.001;
+    for (const p of P) {
+      let X = p.x * S, Y = p.y * S, tx = 0, ty = 0;
       const dx = X - px, dy = Y - py, d = Math.hypot(dx, dy);
-      if (d < R && j % 4 === 0) {                             // a few loose grains only
-        const p = (1 - d / R) * S * 0.022;
-        tx = dx / (d || 1) * p + Math.sin(j + t * 0.006) * p * 0.4;
-        ty = dy / (d || 1) * p + Math.cos(j + t * 0.006) * p * 0.4;
+      if (d < R) {                                           // loose grains fly, the rest hold the face
+        const f = (1 - d / R) * S * CFG.spread * p.loose, w = p.a + time * 3;
+        tx = (dx / (d || 1) + Math.cos(w) * 0.8) * f;
+        ty = (dy / (d || 1) + Math.sin(w) * 0.8) * f;
       }
-      ox[j] += (tx - ox[j]) * 0.14; oy[j] += (ty - oy[j]) * 0.14;
-      X = X + ox[j] | 0; Y = Y + oy[j] | 0;
-      if (X < 0 || Y < 0 || X >= S - dot || Y >= S - dot) continue;
-      const glint = still ? 0 : Math.max(0, Math.sin(j * 78.2 + t * 0.002) - 0.97) * 8;
-      const b = Math.min(1, tone + glint), al = (20 + 235 * b) * Math.min(1, (S * 0.98 - Y) / (S * 0.14)) | 0;
-      if (al <= 0) continue;
-      const col = ((al << 24) | ((90 + 140 * b) << 16) | ((135 + 110 * b) << 8) | (180 + 75 * b)) >>> 0;
-      for (let v = 0; v < dot; v++) for (let u = 0; u < dot; u++) buf[(Y + v) * S + X + u] = col;
+      const ease = d < R ? 0.14 : 0.05;                      // burst quickly, settle slowly
+      p.ox += (tx - p.ox) * ease; p.oy += (ty - p.oy) * ease;
+      X += p.ox; Y += p.oy;
+      if (p.edge) {                                          // dust peeling off the outline
+        const q = (time * 0.25 + p.a) % 1;
+        X += Math.cos(p.a * 3) * q * S * 0.025; Y -= q * S * 0.02;
+      }
+      let tone = p.tone;
+      if (blink > 0.05 && p.eye < 9 && p.eye < 2 * blink - 1) tone = p.eye > 2 * blink - 1.35 ? 0.05 : 0.6;
+      const tw = Math.sin(p.a * 40 + time * 2.5);
+      const fade = Math.min(1, (0.98 - p.y) / 0.16);
+      const moved = Math.min(1, Math.hypot(p.ox, p.oy) / (S * 0.02));
+      if (p.spark && tw > 0.6 && (tone > 0.15 || moved)) { sparkle(X, Y, size, 255 * fade | 0); continue; }
+      const b = Math.min(1, tone * (1 + 0.25 * tw) + moved * 0.4);
+      dot(X, Y, size, 120 + 135 * b, 80 + 150 * b, 40 + 140 * b * b, (25 + 230 * b) * fade | 0);
+    }
+    for (const m of D) {                                     // floating glitter around the head
+      const x = (m.x + Math.sin(time * 0.3 + m.a) * 0.015) * S, y = ((m.y - time * 0.008) % 1 + 1) % 1 * S;
+      const a = 40 + 180 * Math.abs(Math.sin(time * 1.3 + m.a)) | 0;
+      if (m.big) sparkle(x, y, size, a); else dot(x, y, size, 240, 190, 110, a);
     }
     ctx.putImageData(img, 0, 0);
   }
 
-  const snap = a => [-180, -90, -45, 0, 45, 90, 180].reduce((b, k) => Math.abs(k - a) < Math.abs(b - a) ? k : b);
-  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: angle }; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => {
-    const r = cv.getBoundingClientRect(), u = (e.clientX - r.left) / r.width;
-    px = u * S; py = (e.clientY - r.top) / r.height * S; hover = true;
-    // hover turns up to the side view; drag to go all the way to the back
-    goal = drag ? snap(drag.a - (e.clientX - drag.x) / r.width * 260) : snap((u - 0.5) * 180);
-  });
-  const end = () => drag = null;
-  cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', end);
-  cv.addEventListener('pointerleave', () => { hover = false; drag = null; px = py = -1e4; });
+  const move = e => { const r = cv.getBoundingClientRect(); px = (e.clientX - r.left) / r.width * S; py = (e.clientY - r.top) / r.height * S; };
+  cv.addEventListener('pointermove', move);
+  cv.addEventListener('pointerdown', move);
+  ['pointerleave', 'pointercancel', 'pointerup'].forEach(n => cv.addEventListener(n, () => px = py = -1e4));
   new IntersectionObserver(([e]) => seen = e.isIntersecting).observe(cv);
-  Promise.all(VIEWS.map(load)).then(v => { V = v; resize(); new ResizeObserver(resize).observe(cv); requestAnimationFrame(frame); });
+  const i = new Image();
+  i.onload = () => { build(i); resize(); new ResizeObserver(resize).observe(cv); requestAnimationFrame(frame); };
+  i.src = 'sketch/view-front.png';
 })();
