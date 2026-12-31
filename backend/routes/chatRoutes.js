@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const Chat = require('../models/Chat');
 // aiService exports an INSTANCE, not a class
@@ -9,12 +10,35 @@ const { ConversationService } = require('../services/conversationService');
 // Initialize services
 const conversationService = new ConversationService();
 
+// ── Input validation ────────────────────────────────────────────────────────
+const USER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const FEEDBACK_VALUES = ['unhelpful', 'somewhat_helpful', 'helpful', 'very_helpful'];
+const MAX_MESSAGE_LEN = 2000;
+
+// A non-empty string within the length limit, or null.
+function readString(value, maxLen) {
+    if (typeof value !== 'string') return null;
+    const trimmed = value.trim();
+    if (trimmed.length === 0 || trimmed.length > maxLen) return null;
+    return trimmed;
+}
+
+// A string matching the strict user-id pattern, or null.
+function readUserId(value) {
+    if (typeof value !== 'string' || !USER_ID_RE.test(value)) return null;
+    return value;
+}
+
 router.post('/chat', async (req, res) => {
     try {
-        const { message, userId = 'default' } = req.body;
+        const message = readString(req.body.message, MAX_MESSAGE_LEN);
+        const userId = readUserId(req.body.userId ?? 'default');
 
         if (!message) {
-            return res.status(400).json({ error: 'Message is required' });
+            return res.status(400).json({ error: `A message of 1–${MAX_MESSAGE_LEN} characters is required` });
+        }
+        if (!userId) {
+            return res.status(400).json({ error: 'Invalid user id' });
         }
 
         // Get conversation history
@@ -46,9 +70,9 @@ router.post('/chat', async (req, res) => {
                 chatId: chatRecord._id
             });
         } catch (error) {
-            console.error('Error calling Llama3 API:', error.response?.data || error.message);
+            console.error('Error calling AI service:', error.message);
 
-            // Fallback response if API fails
+            // Fallback response if the AI service fails
             const fallbackResponse = "I apologize, but I'm having trouble processing your request at the moment. Please try again.";
 
             // Still save the interaction with the fallback response
@@ -65,7 +89,7 @@ router.post('/chat', async (req, res) => {
             });
         }
     } catch (error) {
-        console.error('Error in chat route:', error);
+        console.error('Error in chat route:', error.message);
         res.status(500).json({
             error: 'Server error',
             message: 'An unexpected error occurred. Please try again.'
@@ -75,17 +99,26 @@ router.post('/chat', async (req, res) => {
 
 router.post('/feedback', async (req, res) => {
     try {
-        const { chatId, feedback } = req.body;
+        const chatId = readString(req.body.chatId, 64);
+        const userId = readUserId(req.body.userId ?? 'default');
+        const feedback = req.body.feedback;
 
-        if (!chatId || !feedback) {
-            return res.status(400).json({ error: 'Chat ID and feedback are required' });
+        if (!chatId || !mongoose.isValidObjectId(chatId)) {
+            return res.status(400).json({ error: 'A valid chat id is required' });
+        }
+        if (!userId) {
+            return res.status(400).json({ error: 'Invalid user id' });
+        }
+        if (typeof feedback !== 'string' || !FEEDBACK_VALUES.includes(feedback)) {
+            return res.status(400).json({ error: 'Invalid feedback value' });
         }
 
-        const updatedChat = await conversationService.updateFeedback(chatId, feedback);
+        await conversationService.updateFeedback(chatId, userId, feedback);
 
-        res.json({ success: true, chat: updatedChat });
+        // Never reveal whether a chat belongs to someone else
+        res.json({ success: true });
     } catch (error) {
-        console.error('Error updating feedback:', error);
+        console.error('Error updating feedback:', error.message);
         res.status(500).json({
             error: 'Database error',
             message: 'Failed to update feedback'
@@ -93,21 +126,4 @@ router.post('/feedback', async (req, res) => {
     }
 });
 
-router.get('/history', async (req, res) => {
-    try {
-        const { userId = 'default' } = req.query;
-        const chats = await Chat.find({ userId })
-            .sort({ timestamp: -1 })
-            .limit(50);
-        res.json(chats);
-    } catch (error) {
-        console.error('Error fetching chat history:', error);
-        res.status(500).json({
-            error: 'Database error',
-            message: 'Failed to fetch chat history'
-        });
-    }
-});
-
 module.exports = router;
-

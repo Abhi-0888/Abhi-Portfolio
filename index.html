@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' https://unpkg.com; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Abisekh — Cybersecurity Specialist & Quantum Computing Researcher</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="agent-bot.css">
+    <link rel="stylesheet" href="css/styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
     <nav id="navbar">
         <div class="nav-container">
             <div class="logo">
-                <img src="My Logo.png" alt="Abhi Logo" style="height:48px;filter:invert(1) drop-shadow(0 0 6px rgba(0,229,255,0.5));">
+                <img src="assets/images/brand/logo.webp" alt="Abhi Logo" style="height:48px;filter:invert(1) drop-shadow(0 0 6px rgba(0,229,255,0.5));">
             </div>
             <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
                 <span></span><span></span><span></span>
@@ -32,7 +32,7 @@
                 <a href="#skills">Skills</a>
                 <a href="#projects">Projects</a>
                 <a href="#papers">Papers</a>
-                <a href="My arts.html">Arts</a>
+                <a href="arts.html">Arts</a>
                 <a href="blogs.html">Blog</a>
                 <a href="#contact">Contact</a>
             </div>
@@ -53,7 +53,7 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                         My CV
                     </button>
-                    <button class="btn secondary" onclick="location.href='My arts.html';">
+                    <button class="btn secondary" id="myArtsBtn">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
                         My Arts
                     </button>
@@ -622,7 +622,7 @@
         <div class="footer-container">
             <div class="footer-content">
                 <div class="footer-brand">
-                    <img src="My Logo.png" alt="Logo" class="footer-logo" style="height:52px;filter:invert(1) drop-shadow(0 0 5px rgba(0,229,255,0.4));">
+                    <img src="assets/images/brand/logo.webp" alt="Logo" class="footer-logo" width="808" height="488" loading="lazy" style="height:52px;filter:invert(1) drop-shadow(0 0 5px rgba(0,229,255,0.4));">
                     <p>Cybersecurity specialist & quantum computing researcher — building the secure systems of tomorrow.</p>
                 </div>
                 <div class="footer-links-grid">
@@ -632,7 +632,7 @@
                         <a href="#about">About</a>
                         <a href="#projects">Projects</a>
                         <a href="#papers">Papers</a>
-                        <a href="My arts.html">Arts</a>
+                        <a href="arts.html">Arts</a>
                         <a href="blogs.html">Blog</a>
                     </div>
                     <div>
@@ -680,10 +680,10 @@
 <path d="M378 1125v-35q6-52 78-52t66 52v35q-70 24-144 0z" fill="url(#gaD)"/>
 <path d="M380 1108q70 22 140 0" fill="none" stroke="#dfe8ff" stroke-width="14"/><path d="M425 1062q30-12 60 0" fill="none" stroke="#00e5ff" stroke-width="10"/></g>
 <path d="M378 845h294l-6 85q-60 38-116 4h-50q-56 34-116-4z" fill="url(#gaD)"/><path d="M382 872h286" stroke="#dfe5f5" stroke-width="22"/><circle cx="525" cy="872" r="19" fill="#00e5ff"/></g>
-<image href="bot/torso.png" x="140" y="60" width="700" height="900" clip-path="url(#gaCut)"/>
-<g transform="translate(525 682) scale(.76) translate(-525 -682)"><image href="bot/head.png" x="215" y="65" width="590" height="607"/></g>
-<g transform="matrix(-1 0 0 1 1050 0)"><g transform="rotate(32 372 822)"><image href="bot/arm.png" x="140" y="60" width="700" height="900"/></g></g>
-<g transform="translate(372 822)"><g class="ga-arm"><g transform="translate(-372 -822)"><image href="bot/arm.png" x="140" y="60" width="700" height="900"/></g></g></g>
+<image href="assets/images/bot/torso.webp" x="140" y="60" width="700" height="900" clip-path="url(#gaCut)"/>
+<g transform="translate(525 682) scale(.76) translate(-525 -682)"><image href="assets/images/bot/head.webp" x="215" y="65" width="590" height="607"/></g>
+<g transform="matrix(-1 0 0 1 1050 0)"><g transform="rotate(32 372 822)"><image href="assets/images/bot/arm.webp" x="140" y="60" width="700" height="900"/></g></g>
+<g transform="translate(372 822)"><g class="ga-arm"><g transform="translate(-372 -822)"><image href="assets/images/bot/arm.webp" x="140" y="60" width="700" height="900"/></g></g></g>
 </svg>
     </button>
 
@@ -739,78 +739,9 @@
         </div>
     </div>
 
-    <!-- Import map for Three.js ES modules -->
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-        }
-    }
-    </script>
-    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
-    <script type="module" src="script.js"></script>
-    <script src="gold-portrait.js"></script>
-    <script>
-    (function() {
-        const fab   = document.getElementById('agentFab');
-        const panel = document.getElementById('agentPanel');
-        const close = document.getElementById('agentPanelClose');
-        if (!fab || !panel) return;
-
-        // Toggle panel
-        fab.addEventListener('click', function() {
-            const open = panel.classList.toggle('open');
-            fab.classList.toggle('active', open);
-        });
-        close.addEventListener('click', function(e) {
-            e.stopPropagation();
-            panel.classList.remove('open');
-            fab.classList.remove('active');
-        });
-        document.addEventListener('click', function(e) {
-            if (!panel.contains(e.target) && e.target !== fab && !fab.contains(e.target)) {
-                panel.classList.remove('open');
-                fab.classList.remove('active');
-            }
-        });
-
-        // Quick answers for chips (static — no API call needed for these)
-        const QUICK = {
-            'Who is Abisekh?':      "I'm Abisekh — a Cybersecurity Specialist & Quantum Computing Researcher from India 🇮🇳. I build autonomous AI agents, quantum-inspired defense systems, and immersive 3D experiences.",
-            'What is GUNA-ASTRA?':  "GUNA-ASTRA is my flagship AI project — a hierarchical autonomous agent system where a central intelligence orchestrates specialized sub-agents for security operations. Think of it as an AI-powered command center 🛡.",
-            'What are his skills?': "Full-stack dev (React, Node, Python), Quantum computing (Qiskit), Cybersecurity (Zero-Trust, PenTest, PQC), 3D art (Blender, Three.js), and LLM/AI agent architectures ⚡.",
-            'Show me his art':      "I've created 4 original 3D art pieces in Blender — \"Eclipse of the Soul\", \"The Weight of Time\", \"The Archive of Forgotten Dreams\", and \"The Bridge Between Shadows\" 🎨. Check the Arts page!",
-        };
-
-        const chips      = document.getElementById('agentChips');
-        const qaArea     = document.getElementById('agentQuickAnswer');
-        const thinking   = document.getElementById('agentThinking');
-        const answerText = document.getElementById('agentAnswerText');
-
-        if (chips) {
-            chips.querySelectorAll('.agent-chip').forEach(function(chip) {
-                chip.addEventListener('click', function() {
-                    const q = chip.dataset.q;
-                    qaArea.style.display = 'block';
-                    answerText.style.display = 'none';
-                    thinking.style.display = 'flex';
-                    answerText.textContent = '';
-
-                    setTimeout(function() {
-                        thinking.style.display = 'none';
-                        answerText.textContent = QUICK[q] || 'Ask me anything in the 3D world!';
-                        answerText.style.display = 'block';
-                    }, 900);
-
-                    // Highlight active chip
-                    chips.querySelectorAll('.agent-chip').forEach(function(c) { c.classList.remove('active'); });
-                    chip.classList.add('active');
-                });
-            });
-        }
-
-    })();
-    </script>
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js" integrity="sha384-cMrTlShXEGSdSFA359p+3aVUxK/R+0TAfbRZMcTlAn8yqzxEDj05QsS65nTFMMj4" crossorigin="anonymous" defer></script>
+    <script type="module" src="js/home.js"></script>
+    <script src="js/portrait.js" defer></script>
+    <script src="js/agent-widget.js" defer></script>
 </body>
 </html>

@@ -210,7 +210,7 @@ class AIService {
   }
 
   async _callOllama(messages, userId, userMessage) {
-    const relevantHistory = await this.conversationService.findRelevantConversations(userMessage);
+    const relevantHistory = await this.conversationService.findRelevantConversations(userMessage, userId);
 
     const systemPrompt = {
       role: 'system',

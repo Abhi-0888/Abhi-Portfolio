@@ -4,7 +4,7 @@
   if (!cv) return;
   const ctx = cv.getContext('2d');
   const CFG = { count: 80000, radius: 0.14, spread: 0.09, loose: 0.4, dust: 700 };
-  const G = 430, EYES = [[410, 432], [608, 432]];          // eye centres in view-front.png
+  const G = 430, EYES = [[410, 432], [608, 432]];          // eye centres in view-front.webp
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let P = [], D = [], S = 0, img, buf, px = -1e4, py = -1e4, next = 2500, seen = true;
 
@@ -111,5 +111,5 @@
   new IntersectionObserver(([e]) => seen = e.isIntersecting).observe(cv);
   const i = new Image();
   i.onload = () => { build(i); resize(); new ResizeObserver(resize).observe(cv); requestAnimationFrame(frame); };
-  i.src = 'sketch/view-front.png';
+  i.src = 'assets/images/portrait/view-front.webp';
 })();

@@ -2,180 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blog — Abisekh | Cybersecurity & Quantum Computing</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        /* ===== BLOG PAGE EXTRAS ===== */
-        * { cursor: none !important; }
-        .cursor-dot {
-            position: fixed; width: 10px; height: 10px; pointer-events: none;
-            z-index: 99999; transform: translate(-50%, -50%);
-            color: var(--primary); font-size: 14px; font-weight: 700;
-            text-shadow: 0 0 8px var(--primary);
-        }
-        .cursor-ring {
-            position: fixed; width: 36px; height: 36px;
-            border: 1.5px solid rgba(0,229,255,0.5); border-radius: 50%;
-            pointer-events: none; z-index: 99998; transform: translate(-50%, -50%);
-            transition: width 0.2s, height 0.2s, border-color 0.2s;
-        }
-        .cursor-ring.hover { width: 52px; height: 52px; border-color: var(--accent); }
-
-        /* ===== BLOG FILTER BAR ===== */
-        .blog-filter-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-            justify-content: center;
-            padding: 1.5rem 2rem 0.5rem;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-        .blog-filter-btn {
-            padding: 0.38rem 1.1rem;
-            border-radius: 2rem;
-            border: 1px solid rgba(99,102,241,0.25);
-            background: transparent;
-            color: #94a3b8;
-            font-size: 0.78rem;
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-family: 'Space Grotesk', sans-serif;
-        }
-        .blog-filter-btn:hover, .blog-filter-btn.active {
-            background: rgba(99,102,241,0.15);
-            border-color: #6366f1;
-            color: #818cf8;
-        }
-        .blog-filter-btn[data-filter="all"].active { background: rgba(0,229,255,0.1); border-color: var(--primary); color: var(--primary); }
-        .blog-filter-btn[data-filter="cyber"].active { background: rgba(239,68,68,0.1); border-color: #ef4444; color: #f87171; }
-        .blog-filter-btn[data-filter="ai"].active { background: rgba(6,182,212,0.1); border-color: #06b6d4; color: #22d3ee; }
-        .blog-filter-btn[data-filter="creative"].active { background: rgba(168,85,247,0.1); border-color: #a855f7; color: #c084fc; }
-
-        /* ===== SEARCH BOX ===== */
-        .blog-search-wrap {
-            display: flex;
-            justify-content: center;
-            padding: 1rem 2rem 1.5rem;
-        }
-        .blog-search {
-            width: 100%;
-            max-width: 500px;
-            background: rgba(13,17,23,0.8);
-            border: 1px solid rgba(99,102,241,0.2);
-            border-radius: 2rem;
-            padding: 0.6rem 1.4rem;
-            color: #e2e8f0;
-            font-family: 'Inter', sans-serif;
-            font-size: 0.9rem;
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-        .blog-search::placeholder { color: #475569; }
-        .blog-search:focus { border-color: rgba(99,102,241,0.5); box-shadow: 0 0 0 3px rgba(99,102,241,0.08); }
-
-        /* ===== BLOG CARD HIDDEN STATE ===== */
-        .blog-card.hidden { display: none; }
-        .blog-no-results {
-            text-align: center; color: #475569; padding: 4rem 2rem;
-            font-size: 1rem; display: none;
-        }
-        .blog-no-results.visible { display: block; }
-
-        /* ===== MODAL ===== */
-        #blogModal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 9000;
-            background: rgba(2,6,23,0.85);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            overflow-y: auto;
-            padding: 2rem 1rem;
-            animation: modalFadeIn 0.22s ease;
-        }
-        #blogModal.open { display: flex; align-items: flex-start; justify-content: center; }
-        @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .modal-panel {
-            background: linear-gradient(145deg, #0d1117 0%, #0a0f1a 100%);
-            border: 1px solid rgba(99,102,241,0.3);
-            border-radius: 18px;
-            width: 100%;
-            max-width: 800px;
-            padding: 2.8rem 2.8rem 3.5rem;
-            position: relative;
-            box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(99,102,241,0.08), 0 0 60px rgba(99,102,241,0.05);
-            animation: modalSlideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
-        }
-        @keyframes modalSlideUp { from { opacity:0; transform:translateY(50px) scale(0.96); } to { opacity:1; transform:translateY(0) scale(1); } }
-        .modal-close {
-            position: absolute; top: 1.2rem; right: 1.2rem;
-            width: 38px; height: 38px; border-radius: 50%;
-            border: 1px solid rgba(99,102,241,0.3);
-            background: rgba(99,102,241,0.08);
-            color: #94a3b8; font-size: 1.1rem; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s;
-        }
-        .modal-close:hover { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.4); color: #f87171; transform: rotate(90deg); }
-        .modal-category {
-            display: inline-block; padding: 0.28rem 0.9rem;
-            border-radius: 2rem; font-size: 0.73rem; font-weight: 700;
-            letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 1.1rem;
-        }
-        .modal-category.quantum  { background:rgba(99,102,241,0.15); border:1px solid rgba(99,102,241,0.35); color:#818cf8; }
-        .modal-category.cyber    { background:rgba(239,68,68,0.12);  border:1px solid rgba(239,68,68,0.3);  color:#f87171; }
-        .modal-category.ai       { background:rgba(6,182,212,0.12);  border:1px solid rgba(6,182,212,0.3);  color:#22d3ee; }
-        .modal-category.creative { background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.3); color:#c084fc; }
-        .modal-title { font-family:'Space Grotesk',sans-serif; font-size:clamp(1.3rem,3.5vw,2rem); font-weight:700; color:#f8fafc; line-height:1.3; margin-bottom:0.8rem; }
-        .modal-meta { display:flex; gap:1.2rem; font-size:0.8rem; color:#475569; margin-bottom:2rem; padding-bottom:1.2rem; border-bottom:1px solid rgba(99,102,241,0.12); flex-wrap:wrap; }
-        .modal-body h3 { font-family:'Space Grotesk',sans-serif; font-size:1.08rem; font-weight:700; color:#00e5ff; margin:1.8rem 0 0.6rem; padding-left:0.9rem; border-left:3px solid #6366f1; }
-        .modal-body p { color:#94a3b8; line-height:1.9; margin-bottom:1rem; font-size:0.96rem; }
-        .modal-body strong { color:#e2e8f0; }
-        .modal-reading-progress {
-            position: sticky; top: 0; left: 0; height: 3px;
-            background: linear-gradient(90deg, #6366f1, #00e5ff);
-            transform-origin: left; transform: scaleX(0);
-            transition: transform 0.1s;
-            margin: -2.8rem -2.8rem 2rem;
-            border-radius: 18px 18px 0 0;
-        }
-
-        /* ===== BACK TO TOP ===== */
-        .back-to-top {
-            position: fixed; bottom: 2rem; right: 2rem; width: 44px; height: 44px;
-            border-radius: 50%; background: rgba(99,102,241,0.15);
-            border: 1px solid rgba(99,102,241,0.35); color: #818cf8;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 200;
-        }
-        .back-to-top.visible { opacity: 1; visibility: visible; }
-        .back-to-top:hover { background: rgba(99,102,241,0.3); transform: translateY(-3px); }
-
-        /* ===== BLOG STATS BAR ===== */
-        .blog-stats-bar {
-            display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
-            padding: 1rem 2rem 2rem;
-            border-bottom: 1px solid rgba(99,102,241,0.08);
-            margin-bottom: 0.5rem;
-        }
-        .blog-stat { text-align: center; }
-        .blog-stat-value { font-family:'Space Grotesk',sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--primary); }
-        .blog-stat-label { font-size: 0.72rem; color: #475569; text-transform: uppercase; letter-spacing: 0.06em; }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 600px) {
-            .modal-panel { padding: 2rem 1.4rem 2.5rem; }
-            .blog-filter-bar { padding: 1rem 1rem 0.5rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="css/blogs.css">
 </head>
 <body>
     <div class="scan-line-overlay"></div>
@@ -185,7 +19,7 @@
     <nav id="navbar">
         <div class="nav-container">
             <div class="logo">
-                <img src="My Logo.png" alt="Abhi Logo" style="height:48px;filter:invert(1) drop-shadow(0 0 6px rgba(0,229,255,0.5));">
+                <img src="assets/images/brand/logo.webp" alt="Abhi Logo" style="height:48px;filter:invert(1) drop-shadow(0 0 6px rgba(0,229,255,0.5));">
             </div>
             <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
                 <span></span><span></span><span></span>
@@ -195,7 +29,7 @@
                 <a href="index.html#projects">Projects</a>
                 <a href="index.html#papers">Papers</a>
                 <a href="#" class="active">Blog</a>
-                <a href="My arts.html">Arts</a>
+                <a href="arts.html">Arts</a>
                 <a href="mailto:abisekh098@gmail.com">Contact</a>
             </div>
         </div>
@@ -250,7 +84,7 @@
                 </div>
                 <h2 class="blog-title">Quantum Entanglement: The Spooky Action Powering Tomorrow's Cryptography</h2>
                 <p class="blog-excerpt">Einstein called it "spooky action at a distance." Today, quantum entanglement is the backbone of quantum key distribution — building cryptographic systems that are mathematically impossible to intercept without detection.</p>
-                <button class="blog-expand-btn" onclick="openBlogModal(1)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+                <button class="blog-expand-btn"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
             <div class="blog-full-content" id="blog-1-content" style="display:none">
                 <h3>What Is Quantum Entanglement?</h3>
@@ -276,7 +110,7 @@
                 </div>
                 <h2 class="blog-title">Zero-Trust Architecture: Why "Never Trust, Always Verify" Is the Only Sane Security Model</h2>
                 <p class="blog-excerpt">The perimeter-based security model is dead. In a world of cloud infrastructure, remote work, and supply-chain attacks, Zero-Trust is not optional — it's the minimum viable posture for any organization that takes security seriously.</p>
-                <button class="blog-expand-btn" onclick="openBlogModal(2)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+                <button class="blog-expand-btn"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
             <div class="blog-full-content" id="blog-2-content" style="display:none">
                 <h3>The Death of the Perimeter</h3>
@@ -302,7 +136,7 @@
                 </div>
                 <h2 class="blog-title">Harvest Now, Decrypt Later: How Quantum Computers Will Break RSA and What We Do About It</h2>
                 <p class="blog-excerpt">Nation-state adversaries are already harvesting encrypted traffic today, storing it for decryption once cryptographically-relevant quantum computers exist. The countdown to "Q-Day" has started. Here's the technical reality and the migration path.</p>
-                <button class="blog-expand-btn" onclick="openBlogModal(3)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+                <button class="blog-expand-btn"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
             <div class="blog-full-content" id="blog-3-content" style="display:none">
                 <h3>Shor's Algorithm: The Existential Threat</h3>
@@ -328,7 +162,7 @@
                 </div>
                 <h2 class="blog-title">Autonomous AI Security Agents: Building Self-Healing Defense Systems</h2>
                 <p class="blog-excerpt">What if your security system could detect an intrusion, isolate the affected segment, analyze the malware, patch the vulnerability, and file an incident report — all without human intervention? Autonomous AI agents are making this a reality.</p>
-                <button class="blog-expand-btn" onclick="openBlogModal(4)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+                <button class="blog-expand-btn"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
             <div class="blog-full-content" id="blog-4-content" style="display:none">
                 <h3>The Case for Autonomy in Security</h3>
@@ -354,7 +188,7 @@
                 </div>
                 <h2 class="blog-title">Quantum Particles: From Superposition to Qubits — The Physics Behind the Computing Revolution</h2>
                 <p class="blog-excerpt">To understand quantum computing, you need to understand quantum particles. Electrons, photons, and anyons aren't just physics curiosities — they're the computational substrate of the next technological era. Let's go deep on the physics.</p>
-                <button class="blog-expand-btn" onclick="openBlogModal(5)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+                <button class="blog-expand-btn"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
             <div class="blog-full-content" id="blog-5-content" style="display:none">
                 <h3>Superposition: Being Two Things at Once</h3>
@@ -380,7 +214,7 @@
                 </div>
                 <h2 class="blog-title">Side-Channel Attacks: When the Algorithm Is Secure but the Hardware Betrays You</h2>
                 <p class="blog-excerpt">Your AES-256 implementation is mathematically perfect. Your RSA key is 4096 bits. But an attacker can extract your private key by measuring power consumption fluctuations, timing variations, or electromagnetic emissions. Side-channel attacks bypass the math entirely.</p>
-                <button class="blog-expand-btn" onclick="openBlogModal(6)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+                <button class="blog-expand-btn"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
             <div class="blog-full-content" id="blog-6-content" style="display:none">
                 <h3>What Is a Side-Channel Attack?</h3>
@@ -406,7 +240,7 @@
                 </div>
                 <h2 class="blog-title">The Rise of AI: How It's Changing Our Everyday Lives</h2>
                 <p class="blog-excerpt">Artificial Intelligence has moved from sci-fi to daily reality. From voice assistants to healthcare diagnostics, AI is reshaping how we live, work, and connect — raising profound questions about ethics, privacy, and what it means to be human in an automated world.</p>
-                <button class="blog-expand-btn" onclick="openBlogModal(7)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+                <button class="blog-expand-btn"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
             <div class="blog-full-content" id="blog-7-content" style="display:none">
                 <h3>AI in Daily Life</h3>
@@ -430,7 +264,7 @@
                 </div>
                 <h2 class="blog-title">Finding Creative Inspiration at the Intersection of Art and Technology</h2>
                 <p class="blog-excerpt">The most interesting creative work happens at the boundary where disciplines collide. As a developer who also creates 3D art, I've found that technical thinking enhances creative vision — and vice versa. Constraints are not the enemy of creativity; they're the engine.</p>
-                <button class="blog-expand-btn" onclick="openBlogModal(8)"><span>Read Full Article</span><span class="expand-icon">→</span></button>
+                <button class="blog-expand-btn"><span>Read Full Article</span><span class="expand-icon">→</span></button>
             </div>
             <div class="blog-full-content" id="blog-8-content" style="display:none">
                 <h3>The Constraint Paradox</h3>
@@ -462,7 +296,7 @@
         <div class="footer-container">
             <div class="footer-content">
                 <div class="footer-brand">
-                    <img src="My Logo.png" alt="Logo" class="footer-logo" style="height:52px;filter:invert(1) drop-shadow(0 0 5px rgba(0,229,255,0.4));">
+                    <img src="assets/images/brand/logo.webp" alt="Logo" class="footer-logo" width="808" height="488" loading="lazy" style="height:52px;filter:invert(1) drop-shadow(0 0 5px rgba(0,229,255,0.4));">
                     <p>Cybersecurity specialist &amp; quantum computing researcher — building the secure systems of tomorrow.</p>
                 </div>
                 <div class="footer-links-grid">
@@ -471,7 +305,7 @@
                         <a href="index.html">Home</a>
                         <a href="index.html#projects">Projects</a>
                         <a href="index.html#papers">Papers</a>
-                        <a href="My arts.html">Arts</a>
+                        <a href="arts.html">Arts</a>
                         <a href="blogs.html">Blog</a>
                     </div>
                     <div>
@@ -503,230 +337,81 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
     </button>
 
-    <!-- Agent FAB -->
-    <button class="agent-fab" id="agentFab" aria-label="Open Agent">
-        <div class="agent-fab-ring"></div>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="10" rx="2"/>
-            <circle cx="12" cy="5" r="2"/>
-            <path d="M12 7v4"/>
-            <line x1="8" y1="16" x2="8" y2="16" stroke-width="3" stroke-linecap="round"/>
-            <line x1="12" y1="16" x2="12" y2="16" stroke-width="3" stroke-linecap="round"/>
-            <line x1="16" y1="16" x2="16" y2="16" stroke-width="3" stroke-linecap="round"/>
-        </svg>
+    <!-- Agent FAB — GUNA-ASTRA standing bot -->
+    <button class="agent-fab" id="agentFab" aria-label="Open GUNA-ASTRA Agent">
+        <svg class="ga-bot" viewBox="80 200 890 950" aria-hidden="true">
+<defs><linearGradient id="gaW" gradientUnits="userSpaceOnUse" x1="380" x2="820"><stop stop-color="#aab6d8"/><stop offset=".3" stop-color="#fff"/><stop offset=".65" stop-color="#dfe5f5"/><stop offset="1" stop-color="#8d99bd"/></linearGradient>
+<linearGradient id="gaD" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#465074"/><stop offset=".5" stop-color="#1d2238"/><stop offset="1" stop-color="#0c0f1c"/></linearGradient>
+<clipPath id="gaCut"><path d="M378 668L525 674L620 662L672 642V885H378z"/></clipPath></defs>
+<ellipse cx="525" cy="1132" rx="210" ry="18" fill="#00e5ff" opacity=".3"/>
+<g stroke="#10142a" stroke-width="7" stroke-linejoin="round"><path d="M400 915h115l-6 80h-100z" fill="url(#gaD)"/>
+<path d="M403 985h108l-4 80h-100z" fill="url(#gaW)"/><ellipse cx="457" cy="990" rx="48" ry="24" fill="url(#gaW)"/>
+<path d="M378 1125v-35q6-52 78-52t66 52v35q-70 24-144 0z" fill="url(#gaD)"/>
+<path d="M380 1108q70 22 140 0" fill="none" stroke="#dfe8ff" stroke-width="14"/><path d="M425 1062q30-12 60 0" fill="none" stroke="#00e5ff" stroke-width="10"/><g transform="matrix(-1 0 0 1 1050 0)"><path d="M400 915h115l-6 80h-100z" fill="url(#gaD)"/>
+<path d="M403 985h108l-4 80h-100z" fill="url(#gaW)"/><ellipse cx="457" cy="990" rx="48" ry="24" fill="url(#gaW)"/>
+<path d="M378 1125v-35q6-52 78-52t66 52v35q-70 24-144 0z" fill="url(#gaD)"/>
+<path d="M380 1108q70 22 140 0" fill="none" stroke="#dfe8ff" stroke-width="14"/><path d="M425 1062q30-12 60 0" fill="none" stroke="#00e5ff" stroke-width="10"/></g>
+<path d="M378 845h294l-6 85q-60 38-116 4h-50q-56 34-116-4z" fill="url(#gaD)"/><path d="M382 872h286" stroke="#dfe5f5" stroke-width="22"/><circle cx="525" cy="872" r="19" fill="#00e5ff"/></g>
+<image href="assets/images/bot/torso.webp" x="140" y="60" width="700" height="900" clip-path="url(#gaCut)"/>
+<g transform="translate(525 682) scale(.76) translate(-525 -682)"><image href="assets/images/bot/head.webp" x="215" y="65" width="590" height="607"/></g>
+<g transform="matrix(-1 0 0 1 1050 0)"><g transform="rotate(32 372 822)"><image href="assets/images/bot/arm.webp" x="140" y="60" width="700" height="900"/></g></g>
+<g transform="translate(372 822)"><g class="ga-arm"><g transform="translate(-372 -822)"><image href="assets/images/bot/arm.webp" x="140" y="60" width="700" height="900"/></g></g></g>
+</svg>
     </button>
 
-    <!-- Agent Panel -->
+    <!-- Agent Panel — chat companion style -->
     <div class="agent-panel" id="agentPanel">
+        <!-- Avatar header -->
         <div class="agent-panel-header">
-            <div class="agent-status-dot"></div>
-            <h4>My AI Agent</h4>
-            <span>&#9679; ACTIVE</span>
-            <button class="agent-panel-close" id="agentPanelClose">&#x2715;</button>
+            <div class="agent-avatar-header">
+                <div class="agent-avatar-mini">
+                    <svg width="42" height="42" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="18" cy="18" r="15" fill="url(#headGrad2)"/>
+                        <ellipse cx="4" cy="16" rx="3.5" ry="4.5" fill="#6366f1"/>
+                        <ellipse cx="32" cy="16" rx="3.5" ry="4.5" fill="#6366f1"/>
+                        <ellipse cx="4" cy="16" rx="2" ry="3" fill="#818cf8"/>
+                        <ellipse cx="32" cy="16" rx="2" ry="3" fill="#818cf8"/>
+                        <rect x="9" y="12" width="18" height="8" rx="4" fill="#0f172a" opacity="0.85"/>
+                        <circle cx="14" cy="16" r="2.5" fill="#00e5ff"/>
+                        <circle cx="22" cy="16" r="2.5" fill="#00e5ff"/>
+                        <circle cx="14.8" cy="15.2" r="0.9" fill="white" opacity="0.8"/>
+                        <circle cx="22.8" cy="15.2" r="0.9" fill="white" opacity="0.8"/>
+                        <path d="M13 23 Q18 27 23 23" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                        <line x1="18" y1="3" x2="18" y2="7" stroke="#818cf8" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="18" cy="2.5" r="1.8" fill="#6366f1"/>
+                        <ellipse cx="11" cy="21" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.35"/>
+                        <ellipse cx="25" cy="21" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.35"/>
+                        <defs>
+                            <radialGradient id="headGrad2" cx="40%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#312e81"/>
+                                <stop offset="100%" stop-color="#1e1b4b"/>
+                            </radialGradient>
+                        </defs>
+                    </svg>
+                    <div class="agent-status-dot"></div>
+                </div>
+                <div class="agent-name-block">
+                    <span class="agent-name">GUNA-ASTRA</span>
+                    <span class="agent-status-label">● Online &amp; Ready</span>
+                </div>
+            </div>
+            <button class="agent-panel-close" id="agentPanelClose" aria-label="Close">✕</button>
         </div>
+        <!-- Chat bubble intro -->
         <div class="agent-panel-body">
             <div class="agent-teleport-area">
-                <p class="agent-teleport-text">Let's teleport to the virtual world</p>
+                <strong class="ga-title">GUNA-ASTRA</strong>
+                <p class="agent-teleport-text">Enter my virtual world</p>
                 <a href="http://localhost:5173" target="_blank" class="agent-launch-btn">
-                    <span>Enter</span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    <span class="agent-launch-icon">🌐</span>
+                    <span>Teleport</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </a>
             </div>
         </div>
     </div>
 
-    <script>
-    (function() {
-        // ===== CURSOR =====
-        var dot = document.getElementById('cursorDot');
-        var ring = document.getElementById('cursorRing');
-        var mx = window.innerWidth/2, my = window.innerHeight/2;
-        var rx = mx, ry = my;
-        document.addEventListener('mousemove', function(e) {
-            mx = e.clientX; my = e.clientY;
-            dot.style.left = mx+'px'; dot.style.top = my+'px';
-        });
-        (function animRing() {
-            rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
-            ring.style.left = rx+'px'; ring.style.top = ry+'px';
-            requestAnimationFrame(animRing);
-        })();
-        var hov = 'a,button,.blog-expand-btn,.blog-filter-btn,.blog-search';
-        document.addEventListener('mouseover', function(e) {
-            if (e.target.closest(hov)) { dot.classList.add('hover'); ring.classList.add('hover'); }
-        });
-        document.addEventListener('mouseout', function(e) {
-            if (e.target.closest(hov)) { dot.classList.remove('hover'); ring.classList.remove('hover'); }
-        });
-
-        // ===== NAVBAR =====
-        var navbar = document.getElementById('navbar');
-        var mBtn = document.getElementById('mobileMenuBtn');
-        var navLinks = document.getElementById('navLinks');
-        window.addEventListener('scroll', function() {
-            navbar.classList.toggle('scrolled', window.scrollY > 50);
-        }, { passive: true });
-        if (mBtn) {
-            mBtn.addEventListener('click', function() {
-                mBtn.classList.toggle('active');
-                navLinks.classList.toggle('open');
-            });
-        }
-
-        // ===== BACK TO TOP =====
-        var btt = document.getElementById('backToTop');
-        window.addEventListener('scroll', function() {
-            btt.classList.toggle('visible', window.scrollY > 400);
-        }, { passive: true });
-        btt.addEventListener('click', function() { window.scrollTo({ top:0, behavior:'smooth' }); });
-
-        // ===== AGENT FAB =====
-        var fab = document.getElementById('agentFab');
-        var pan = document.getElementById('agentPanel');
-        var cls = document.getElementById('agentPanelClose');
-        fab.addEventListener('click', function() {
-            var open = pan.classList.toggle('open');
-            fab.classList.toggle('active', open);
-        });
-        cls.addEventListener('click', function(e) {
-            e.stopPropagation();
-            pan.classList.remove('open');
-            fab.classList.remove('active');
-        });
-        document.addEventListener('click', function(e) {
-            if (!pan.contains(e.target) && e.target !== fab && !fab.contains(e.target)) {
-                pan.classList.remove('open');
-                fab.classList.remove('active');
-            }
-        });
-
-        // ===== SCAN LINE =====
-        // (handled by CSS, no JS needed)
-
-        // ===== CARD REVEAL =====
-        var cards = document.querySelectorAll('.blog-card');
-        var cardObserver = new IntersectionObserver(function(entries) {
-            entries.forEach(function(e) {
-                if (e.isIntersecting) {
-                    e.target.style.opacity = '1';
-                    e.target.style.transform = 'translateY(0)';
-                    cardObserver.unobserve(e.target);
-                }
-            });
-        }, { threshold: 0.1 });
-        cards.forEach(function(c) {
-            c.style.opacity = '0';
-            c.style.transform = 'translateY(30px)';
-            c.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-            cardObserver.observe(c);
-        });
-    })();
-
-    // ===== BLOG DATA (reads from hidden divs) =====
-    var BLOG_DATA = {
-        1: { category:'Quantum',      cls:'quantum',  date:'2024-11-15', read:'8 min read',
-             title:"Quantum Entanglement: The Spooky Action Powering Tomorrow's Cryptography",
-             body: document.getElementById('blog-1-content').innerHTML },
-        2: { category:'Cybersecurity',cls:'cyber',    date:'2024-10-22', read:'6 min read',
-             title:'Zero-Trust Architecture: Why "Never Trust, Always Verify" Is the Only Sane Security Model',
-             body: document.getElementById('blog-2-content').innerHTML },
-        3: { category:'Quantum',      cls:'quantum',  date:'2024-09-08', read:'10 min read',
-             title:'Harvest Now, Decrypt Later: How Quantum Computers Will Break RSA and What We Do About It',
-             body: document.getElementById('blog-3-content').innerHTML },
-        4: { category:'AI + Security',cls:'ai',       date:'2024-08-30', read:'7 min read',
-             title:'Autonomous AI Security Agents: Building Self-Healing Defense Systems',
-             body: document.getElementById('blog-4-content').innerHTML },
-        5: { category:'Quantum Physics',cls:'quantum',date:'2024-07-14', read:'9 min read',
-             title:'Quantum Particles: From Superposition to Qubits — The Physics Behind the Computing Revolution',
-             body: document.getElementById('blog-5-content').innerHTML },
-        6: { category:'Cybersecurity',cls:'cyber',    date:'2024-06-03', read:'7 min read',
-             title:'Side-Channel Attacks: When the Algorithm Is Secure but the Hardware Betrays You',
-             body: document.getElementById('blog-6-content').innerHTML },
-        7: { category:'AI',           cls:'ai',       date:'2024-03-20', read:'6 min read',
-             title:"The Rise of AI: How It's Changing Our Everyday Lives",
-             body: document.getElementById('blog-7-content').innerHTML },
-        8: { category:'Creative',     cls:'creative', date:'2024-01-10', read:'4 min read',
-             title:'Finding Creative Inspiration at the Intersection of Art and Technology',
-             body: document.getElementById('blog-8-content').innerHTML }
-    };
-
-    var modal     = document.getElementById('blogModal');
-    var panel     = document.getElementById('modalPanel');
-    var mcontent  = document.getElementById('modalContent');
-    var closeBtn  = document.getElementById('modalClose');
-    var progress  = document.getElementById('readingProgress');
-
-    function openBlogModal(id) {
-        var p = BLOG_DATA[id];
-        if (!p) return;
-        mcontent.innerHTML =
-            '<span class="modal-category ' + p.cls + '">' + p.category + '</span>' +
-            '<h2 class="modal-title" id="modalTitle">' + p.title + '</h2>' +
-            '<div class="modal-meta">' +
-            '  <span>&#128197; ' + p.date + '</span>' +
-            '  <span>&#9201; ' + p.read + '</span>' +
-            '</div>' +
-            '<div class="modal-body">' + p.body + '</div>';
-        modal.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        panel.scrollTop = 0;
-        progress.style.transform = 'scaleX(0)';
-    }
-
-    function closeBlogModal() {
-        modal.classList.remove('open');
-        document.body.style.overflow = '';
-    }
-
-    // Reading progress bar inside modal
-    panel.addEventListener('scroll', function() {
-        var scrolled = panel.scrollTop / (panel.scrollHeight - panel.clientHeight);
-        progress.style.transform = 'scaleX(' + Math.min(1, scrolled) + ')';
-    });
-
-    closeBtn.addEventListener('click', closeBlogModal);
-    modal.addEventListener('click', function(e) { if (e.target === modal) closeBlogModal(); });
-    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeBlogModal(); });
-
-    // ===== FILTER + SEARCH =====
-    var filterBtns = document.querySelectorAll('.blog-filter-btn');
-    var searchInput = document.getElementById('blogSearch');
-    var noResults = document.getElementById('blogNoResults');
-    var allCards = document.querySelectorAll('.blog-card[data-category]');
-    var activeFilter = 'all';
-
-    function applyFilter() {
-        var query = searchInput.value.trim().toLowerCase();
-        var visible = 0;
-        allCards.forEach(function(card) {
-            var cat = card.dataset.category;
-            var text = card.textContent.toLowerCase();
-            var catMatch = (activeFilter === 'all') || (cat === activeFilter);
-            var textMatch = !query || text.indexOf(query) !== -1;
-            if (catMatch && textMatch) {
-                card.classList.remove('hidden');
-                visible++;
-            } else {
-                card.classList.add('hidden');
-            }
-        });
-        noResults.classList.toggle('visible', visible === 0);
-    }
-
-    filterBtns.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            filterBtns.forEach(function(b) { b.classList.remove('active'); });
-            btn.classList.add('active');
-            activeFilter = btn.dataset.filter;
-            applyFilter();
-        });
-    });
-
-    var searchTimer;
-    searchInput.addEventListener('input', function() {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(applyFilter, 180);
-    });
-    </script>
+    <script src="js/blogs.js"></script>
+    <script src="js/agent-widget.js"></script>
 </body>
 </html>

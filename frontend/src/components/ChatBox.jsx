@@ -49,7 +49,7 @@ export default function ChatBox({ setIsThinking }) {
       recognitionRef.current = rec
     }
     if (!localStorage.getItem('userId')) {
-      localStorage.setItem('userId', `user_${Math.random().toString(36).substring(2, 15)}`)
+      localStorage.setItem('userId', `user_${crypto.randomUUID()}`)
     }
   }, [])
 
@@ -118,7 +118,7 @@ export default function ChatBox({ setIsThinking }) {
       await fetch(`${API_BASE}/api/feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatId, feedback }),
+        body: JSON.stringify({ chatId, feedback, userId: localStorage.getItem('userId') || 'default' }),
       })
       setMessages(prev => prev.map(m => m.chatId === chatId ? { ...m, feedback } : m))
     } catch (e) {
